@@ -1,36 +1,37 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 import emailjs from '@emailjs/browser';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Button, Eyebrow } from '@/components/ds/primitives';
+import { EMAIL } from '@/components/Footer';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const FONT_MONO = 'var(--font-mono), ui-monospace, monospace';
+gsap.registerPlugin(useGSAP);
 
 const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
-const AVATAR = "/myimage.png"
+const AVATAR = '/myimage.png';
 
-const socials = [
-  { label: 'GitHub', href: 'https://github.com/Srikar132', src: 'https://img.icons8.com/fluency/48/github.png' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/srikar-chinthala-b99a5a2a2/', src: 'https://img.icons8.com/color/48/linkedin.png' },
-  { label: 'LeetCode', href: 'https://leetcode.com/u/srikar132/', src: 'https://img.icons8.com/external-tal-revivo-shadow-tal-revivo/24/external-level-up-your-coding-skills-and-quickly-land-a-job-logo-shadow-tal-revivo.png' },
-  { label: 'Email', href: 'mailto:srikarchinthala25@gmail.com', src: 'https://img.icons8.com/fluency/48/gmail-new.png' },
+const LINKS = [
+  { label: 'GitHub', href: 'https://github.com/Srikar132' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/srikar-chinthala-b99a5a2a2/' },
+  { label: 'LeetCode', href: 'https://leetcode.com/u/srikar132/' },
+  { label: 'Email', href: `mailto:${EMAIL}` },
 ];
+
+// An underlined blank inside a sentence. field-sizing grows it with what you type.
+const blank =
+  'field-sizing-content min-w-[8ch] max-w-full border-0 border-b-2 border-fg/30 bg-transparent px-1 text-pop ' +
+  'placeholder:font-medium placeholder:text-fg/25 focus:border-brand focus:outline-none focus-visible:outline-none';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
 export default function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-  const revealRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const [status, setStatus] = useState<Status>('idle');
@@ -38,21 +39,18 @@ export default function Contact() {
 
   useGSAP(
     () => {
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', once: true },
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const items = gsap.utils.toArray<HTMLElement>('[data-rise]', sectionRef.current);
+        gsap.fromTo(
+          items,
+          { autoAlpha: 0, y: 30 },
+          { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', delay: 0.15 },
+        );
       });
-      tl.fromTo(
-        lineRef.current,
-        { scaleY: 0, transformOrigin: 'top center' },
-        { scaleY: 1, duration: 0.8, ease: 'power3.inOut' }
-      ).fromTo(
-        revealRef.current?.querySelectorAll('.c-rise') ?? [],
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: 'power3.out' },
-        '-=0.4'
-      );
+      return () => mm.revert();
     },
-    { scope: sectionRef }
+    { scope: sectionRef },
   );
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -61,7 +59,7 @@ export default function Contact() {
 
     if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
       setStatus('error');
-      setError('Email service not configured yet.');
+      setError('The form is not set up yet. Please email me directly.');
       return;
     }
 
@@ -77,111 +75,93 @@ export default function Contact() {
     }
   };
 
-  const inputCls =
-    'w-full bg-white/[0.03] border border-white/10 focus:border-white/40 rounded-xl px-4 py-3.5 text-white placeholder-white/25 outline-none transition-all duration-300 normal-case';
-  const labelCls = 'text-[11px] tracking-[0.25em] uppercase text-white/50 mb-2 block';
-
   return (
-    <section id="contact" ref={sectionRef} className="w-full relative min-h-screen overflow-hidden">
+    <section id="contact" ref={sectionRef} className="relative w-full px-5 pt-10 pb-24 sm:px-8 lg:px-12 lg:pt-16">
+      <div className="mx-auto max-w-7xl space-y-12 lg:space-y-16">
+        {/* Row 1: heading across the full width */}
+        <header data-rise className="space-y-5">
+          <Eyebrow>Contact</Eyebrow>
+          <h1 className="max-w-5xl text-5xl leading-[1.02] font-bold tracking-tight text-balance normal-case sm:text-7xl lg:text-8xl">
+            Let&rsquo;s build something remarkable.
+          </h1>
+        </header>
 
-      <div className="px-5 sm:px-8 lg:px-12 pt-10 lg:pt-16 pb-24 relative z-10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-16 items-stretch">
-            {/* Left — avatar + socials */}
-            <div ref={revealRef} className="c-rise flex flex-col">
-              <div className="flex-1 rounded-2xl border-[5px] border-white/80 p-2 bg-white/5 relative group">
-                <div className="w-full h-full overflow-hidden rounded-xl bg-surface relative">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10 pointer-events-none" />
-                  <Image
-                    src={AVATAR}
-                    alt="Profile"
-                    width={800}
-                    height={800}
-                    draggable={false}
-                    onDragStart={(e) => e.preventDefault()}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-              </div>
+        {/* Row 2: two columns that share the same top and bottom edges */}
+        <div className="grid gap-12 border-t border-fg/15 pt-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:pt-14">
+          {/* Left: photo fills the column, links sit on the bottom edge */}
+          <div data-rise className="flex flex-col gap-6">
+            <div className="relative aspect-4/3 overflow-hidden rounded-[28px] border border-fg/15 bg-card lg:aspect-auto lg:flex-1">
+              <Image
+                src={AVATAR}
+                alt="Srikar Chinthala"
+                fill
+                sizes="(min-width: 1024px) 32rem, 100vw"
+                draggable={false}
+                className="object-cover"
+              />
+            </div>
 
-              <div className="c-rise mt-6 flex items-center justify-center gap-6">
-                {socials.map(({ label, href, src }) => (
-                  <Link
-                    key={label}
+            <ul className="flex flex-wrap gap-2">
+              {LINKS.map(({ label, href }) => (
+                <li key={label}>
+                  <a
                     href={href}
-                    target="_blank"
+                    target={href.startsWith('http') ? '_blank' : undefined}
                     rel="noopener noreferrer"
-                    aria-label={label}
-                    className="text-white/60 hover:text-white transition-colors duration-200"
+                    className="inline-flex h-11 items-center rounded-full border border-fg/25 px-5 text-sm font-semibold text-fg transition-colors hover:border-brand hover:text-pop focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand"
                   >
-                    <Image src={src} alt={label} width={22} height={22} />
-                  </Link>
-                ))}
-              </div>
+                    {label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              <div className="c-rise mt-5 text-center text-[11px] tracking-[0.25em] uppercase text-white/40" style={{ fontFamily: FONT_MONO }}>
-                Open to opportunities
+          {/* Right: intro on top, the sentence form, send button on the bottom edge */}
+          <form
+            data-rise
+            ref={formRef}
+            onSubmit={onSubmit}
+            className="flex flex-col justify-between gap-10"
+          >
+            <div className="space-y-10">
+              <p className="max-w-md text-lg leading-relaxed text-muted normal-case">
+                Open to freelance work, agency collaborations and remote full-time roles. Fill in the blanks and I&rsquo;ll
+                reply soon.
+              </p>
+
+              <div className="space-y-8 text-3xl leading-[1.6] font-bold tracking-tight normal-case sm:text-4xl sm:leading-[1.55] xl:text-5xl">
+                <p>
+                  Hi Srikar, I&rsquo;m{' '}
+                  <label className="sr-only" htmlFor="from_name">Your name</label>
+                  <span className="whitespace-nowrap">
+                    <input id="from_name" name="from_name" type="text" required autoComplete="name" placeholder="your name" className={blank} />,
+                  </span>{' '}
+                  and you can reach me at{' '}
+                  <label className="sr-only" htmlFor="reply_to">Your email</label>
+                  <span className="whitespace-nowrap">
+                    <input id="reply_to" name="reply_to" type="email" required autoComplete="email" placeholder="you@email.com" className={blank} />.
+                  </span>
+                </p>
+
+                <p>
+                  I&rsquo;d like to talk about{' '}
+                  <label className="sr-only" htmlFor="message">Your project</label>
+                  <textarea id="message" name="message" required rows={1} placeholder="a project, an idea, a role…" className={`${blank} block w-full resize-none`} />
+                </p>
               </div>
             </div>
 
-            {/* Right — form */}
-            <form ref={formRef} onSubmit={onSubmit} className="c-rise flex flex-col justify-center gap-8">
-              <div>
-                <h2 className="text-3xl md:text-4xl font-semibold leading-[1.1] tracking-tight text-white normal-case">
-                  Let&rsquo;s build something remarkable.
-                </h2>
-                <p className="mt-3 text-white/45 leading-relaxed font-light normal-case max-w-md" style={{ fontFamily: 'var(--font-fredoka), sans-serif' }}>
-                  Open to freelance work, agency collaborations, and full-time roles. Drop a message and I&rsquo;ll get back to you.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="from_name" className={labelCls} style={{ fontFamily: FONT_MONO }}>
-                    Name
-                  </label>
-                  <input id="from_name" name="from_name" type="text" required placeholder="Your name" className={inputCls} />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="reply_to" className={labelCls} style={{ fontFamily: FONT_MONO }}>
-                    Email
-                  </label>
-                  <input id="reply_to" name="reply_to" type="email" required placeholder="you@email.com" className={inputCls} />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="message" className={labelCls} style={{ fontFamily: FONT_MONO }}>
-                    Message
-                  </label>
-                  <textarea id="message" name="message" required rows={5} placeholder="Tell me about your project…" className={`${inputCls} resize-none`} />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-5 mt-2">
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="inline-flex items-center gap-2 bg-white text-black hover:bg-white/90 rounded-full px-7 py-3 text-[11px] tracking-[0.2em] uppercase font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-                  style={{ fontFamily: FONT_MONO }}
-                >
-                  {status === 'sending' ? 'Sending…' : 'Send Message'}
-                  <span>↗</span>
-                </button>
-
-                {status === 'success' && (
-                  <span className="text-[11px] tracking-[0.15em] uppercase text-green-400" style={{ fontFamily: FONT_MONO }}>
-                    Message sent ✓
-                  </span>
-                )}
-                {status === 'error' && (
-                  <span className="text-[11px] tracking-[0.15em] text-red-400 normal-case" style={{ fontFamily: FONT_MONO }}>
-                    {error}
-                  </span>
-                )}
-              </div>
-            </form>
-          </div>
+            <div className="flex min-h-11 flex-wrap items-center gap-4">
+              <Button type="submit" size="md" disabled={status === 'sending'}>
+                {status === 'sending' ? 'Sending…' : 'Send it'}
+              </Button>
+              <p role="status" aria-live="polite" className="text-sm">
+                {status === 'success' && <span className="text-pop">Message sent. Thank you!</span>}
+                {status === 'error' && <span className="text-red-400">{error}</span>}
+              </p>
+            </div>
+          </form>
         </div>
       </div>
     </section>

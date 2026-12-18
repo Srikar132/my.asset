@@ -3,7 +3,7 @@ import { works } from "@/lib/works";
 
 export const metadata = {
   title: "Works — Srikar.dev",
-  description: "A curated archive of Srikar's projects and experiments.",
+  description: "Hackathon products with full write-ups, and live client sites.",
 };
 
 export default function WorksPage() {

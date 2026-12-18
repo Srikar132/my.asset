@@ -74,7 +74,7 @@ function CategoryStrip({ stripRef, category, techStack, className = '' }: Catego
   return (
     <div ref={stripRef} className={`opacity-0 space-y-2 ${className}`}>
       <p
-        className="text-blue-400 text-[10px] font-bold tracking-[0.2em] uppercase"
+        className="text-pop text-[10px] font-bold tracking-[0.2em] uppercase"
         style={{ fontFamily: 'ui-monospace, monospace' }}
       >
         {category ?? 'Web Application'}
@@ -125,7 +125,7 @@ function ProjectLinks({
         className="flex items-center gap-2 group opacity-0"
       >
         <span className="text-white/40 text-lg font-light">(</span>
-        <span className="text-white uppercase tracking-[0.18em] text-xs font-semibold group-hover:text-blue-400 transition-colors duration-300">
+        <span className="text-white uppercase tracking-[0.18em] text-xs font-semibold group-hover:text-pop transition-colors duration-300">
           {primaryLabel}
         </span>
         <span className="text-white/60 text-sm group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 inline-block">
@@ -226,7 +226,7 @@ function WebFrame({ src, title, cardIndex, fromFront, liveUrl, isDesktop, sectio
           </span>
         </div>
       </div> */}
-      <div className={`relative w-full bg-white ${isDesktop ? 'h-[calc(100%-28px)]' : 'h-[calc(100%-20px)]'}`}>
+      <div className={`relative w-full bg-white h-full`}>
         <Image
           src={src}
           alt={`${title} screenshot ${cardIndex + 1}`}
@@ -440,7 +440,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
         <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] px-4 py-6 sm:px-6 sm:py-10 lg:px-12 lg:py-16">
 
           {/* LEFT: content column */}
-            <div className="flex flex-col gap-6 sm:gap-8">
+            <div className="flex flex-col gap-6 sm:gap-8 lg:justify-end">
 
               <CategoryStrip
                 stripRef={mobileCategoryRef}

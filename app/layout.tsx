@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Montserrat, Unica_One, DM_Mono } from "next/font/google";
+import { Space_Grotesk, Unica_One, DM_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/providers/ScrollSmoothProvider";
+import SiteNav from "@/components/site/SiteNav";
+import TransitionProvider from "@/components/site/TransitionProvider";
 
-const fredoka = Montserrat({
+const sans = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-fredoka",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-grotesk",
 });
 
 // Condensed display face for the huge hero words (matches reference)
@@ -72,14 +74,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${fredoka.variable} ${display.variable} ${mono.variable} antialiased`}
+        className={`${sans.variable} ${display.variable} ${mono.variable} antialiased`}
       >
         <SmoothScrollProvider>
-          <div id="smooth-wrapper">
-            <div id="smooth-content">
-              {children}
+          <TransitionProvider>
+            <SiteNav />
+            <div id="smooth-wrapper">
+              <div id="smooth-content">
+                {children}
+              </div>
             </div>
-          </div>
+          </TransitionProvider>
         </SmoothScrollProvider>
       </body>
     </html>

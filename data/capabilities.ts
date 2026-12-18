@@ -15,72 +15,65 @@ export type CapabilityItem =
   | { kind: 'tag';   data: TagItem }
   | { kind: 'emoji'; data: EmojiItem };
  
-// ─────────────────────────────────────────────────────────────────────────────
-// DATA — add your other tab arrays here (or import from @/data/capabilities)
-// ─────────────────────────────────────────────────────────────────────────────
+// Pill palette, tuned for the cream skills board and the dark site theme.
+const INK = { color: '#0e0e10', textColor: '#ffffff' };
+const SKY = { color: '#7cb7ff', textColor: '#0e0e10' };
+const SAND = { color: '#dcdcd6', textColor: '#0e0e10' };
+const SLATE = { color: '#2a2a30', textColor: '#ffffff' };
+const WHITE = { color: '#ffffff', textColor: '#0e0e10' };
+
+const tag = (label: string, tone: { color: string; textColor: string }, rotated = false): CapabilityItem => ({
+  kind: 'tag',
+  data: { label, ...tone, rotated },
+});
+
 const CORE_CAPABILITIES: CapabilityItem[] = [
-  { kind: 'tag',   data: { label: 'Web apps',             color: '#f4956a', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🎯',                   color: '#7b9ec9' } },
-  { kind: 'tag',   data: { label: 'Headless CMS',         color: '#7b9ec9', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🤝',                   color: '#f06292' } },
-  { kind: 'tag',   data: { label: 'Motion & Interaction', color: '#2d6a4f', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '⭐',                   color: '#f4956a' } },
-  { kind: 'tag',   data: { label: 'Creative frontend',    color: '#f4956a', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '👻',                   color: '#2d6a4f' } },
-  { kind: 'tag',   data: { label: 'Full-stack',           color: '#9e9e9e', textColor: '#fff', rotated: true } },
-  { kind: 'emoji', data: { emoji: '🎮',                   color: '#ffb347' } },
-  { kind: 'tag',   data: { label: 'SEO',                  color: '#f4956a', textColor: '#fff', rotated: true } },
-  { kind: 'emoji', data: { emoji: '🖥️',                  color: '#c084fc' } },
-  { kind: 'tag',   data: { label: 'Performance',          color: '#9e9e9e', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🏅',                   color: '#7b9ec9' } },
-  { kind: 'tag',   data: { label: 'eCommerce',            color: '#2d6a4f', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🤖',                   color: '#f06292' } },
-  { kind: 'tag',   data: { label: 'No code',              color: '#7b9ec9', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🍑',                   color: '#f4956a' } },
-  { kind: 'tag',   data: { label: 'Less code',            color: '#f06292', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🎨',                   color: '#2d6a4f' } },
-  { kind: 'tag',   data: { label: 'AI',                   color: '#7b9ec9', textColor: '#fff' } },
-  { kind: 'tag',   data: { label: 'Next.js',              color: '#1a1a1a', textColor: '#fff' } },
-  { kind: 'tag',   data: { label: 'TypeScript',           color: '#3178c6', textColor: '#fff' } },
-  { kind: 'tag',   data: { label: 'GSAP',                 color: '#0ae448', textColor: '#000' } },
+  tag('UI design', SKY),
+  tag('Design systems', INK),
+  tag('Full-stack', SAND, true),
+  tag('Motion & interaction', SLATE),
+  tag('Web apps', WHITE),
+  tag('Mobile apps', SKY, true),
+  tag('System design', INK),
+  tag('APIs & backends', SAND),
+  tag('Performance', WHITE),
+  tag('Accessibility', SLATE),
+  tag('AI features', SKY),
+  tag('Creative frontend', INK, true),
+  tag('SEO', SAND),
+  tag('eCommerce', WHITE),
 ];
- 
-// ── Placeholders — fill these with your own data ──────────────────────────────
+
 const TECH_STACKS: CapabilityItem[] = [
-  { kind: 'tag',   data: { label: 'React',        color: '#61dafb', textColor: '#000' } },
-  { kind: 'emoji', data: { emoji: '⚛️',           color: '#7b9ec9' } },
-  { kind: 'tag',   data: { label: 'Next.js',      color: '#1a1a1a', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🚀',           color: '#f06292' } },
-  { kind: 'tag',   data: { label: 'Tailwind CSS', color: '#38bdf8', textColor: '#000' } },
-  { kind: 'emoji', data: { emoji: '🎨',           color: '#f4956a' } },
-  { kind: 'tag',   data: { label: 'TypeScript',   color: '#3178c6', textColor: '#fff' } },
-  { kind: 'tag',   data: { label: 'GSAP',         color: '#0ae448', textColor: '#000' } },
-  { kind: 'emoji', data: { emoji: '✨',           color: '#2d6a4f' } },
-  { kind: 'tag',   data: { label: 'Framer',       color: '#0055ff', textColor: '#fff' } },
-  { kind: 'tag',   data: { label: 'Supabase',     color: '#3ecf8e', textColor: '#000' } },
-  { kind: 'emoji', data: { emoji: '🛠️',          color: '#ffb347' } },
-  { kind: 'tag',   data: { label: 'Prisma',       color: '#2d3748', textColor: '#fff' } },
-  { kind: 'tag',   data: { label: 'Vercel',       color: '#1a1a1a', textColor: '#fff' } },
+  tag('React', SKY),
+  tag('Next.js', INK),
+  tag('TypeScript', SLATE),
+  tag('Tailwind CSS', WHITE),
+  tag('GSAP', SAND, true),
+  tag('Node.js', INK),
+  tag('React Native', SKY),
+  tag('PostgreSQL', SLATE),
+  tag('Supabase', WHITE),
+  tag('Prisma', SAND),
+  tag('Matter.js', SKY, true),
+  tag('Vercel', INK),
 ];
- 
+
 const SERVICES: CapabilityItem[] = [
-  { kind: 'tag',   data: { label: 'Design to Code', color: '#f4956a', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🎯',             color: '#7b9ec9' } },
-  { kind: 'tag',   data: { label: 'Consulting',     color: '#2d6a4f', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '💡',             color: '#f06292' } },
-  { kind: 'tag',   data: { label: 'MVP Build',      color: '#9e9e9e', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '⚡',             color: '#ffb347' } },
-  { kind: 'tag',   data: { label: 'UI/UX Audit',   color: '#7b9ec9', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '🔍',             color: '#c084fc' } },
-  { kind: 'tag',   data: { label: 'Code Review',   color: '#f06292', textColor: '#fff' } },
-  { kind: 'emoji', data: { emoji: '📦',             color: '#f4956a' } },
-  { kind: 'tag',   data: { label: 'Freelance',     color: '#0ae448', textColor: '#000' } },
-  { kind: 'tag',   data: { label: 'Mentoring',     color: '#3178c6', textColor: '#fff' } },
+  tag('Design to code', SKY),
+  tag('MVP build', INK),
+  tag('Landing pages', SAND, true),
+  tag('UI / UX audit', SLATE),
+  tag('Full-stack apps', WHITE),
+  tag('Design systems', INK),
+  tag('Code review', SKY),
+  tag('Freelance', SAND),
+  tag('Mentoring', WHITE, true),
 ];
- 
+
 // Tab config — add new tabs here, everything else is automatic
 export const TABS = [
-  { label: 'Core Capabilities', data: CORE_CAPABILITIES },
-  { label: 'Tech Stacks',       data: TECH_STACKS },
-  { label: 'Services',          data: SERVICES },
+  { label: 'Core capabilities', data: CORE_CAPABILITIES },
+  { label: 'Tech stack', data: TECH_STACKS },
+  { label: 'Services', data: SERVICES },
 ];

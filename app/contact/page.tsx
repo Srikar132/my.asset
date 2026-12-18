@@ -1,6 +1,5 @@
 import Contact from "@/components/Contact";
-import ContactFooter from "@/components/ContactFooter";
-import ContactNavbar from "@/components/ContactNavbar";
+import Footer from "@/components/Footer";
 
 export const metadata = {
   title: "Contact - Srikar.dev",
@@ -9,10 +8,9 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="relative w-full">
-      <ContactNavbar />
+    <main className="relative w-full pt-20">
       <Contact />
-      <ContactFooter />
+      <Footer />
     </main>
   );
 }
