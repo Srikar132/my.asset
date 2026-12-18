@@ -206,7 +206,7 @@ function AppFrame({ src, title, cardIndex, fromFront, isDesktop, sectionIndex }:
 // WebFrame — one browser-chrome card
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WebFrame({ src, title, cardIndex, fromFront, liveUrl, isDesktop, sectionIndex }: CardProps) {
+function WebFrame({ src, title, cardIndex, fromFront, isDesktop, sectionIndex }: CardProps) {
   return (
     <div
       className={`absolute inset-0 overflow-hidden shadow-2xl ${isDesktop ? 'rounded-2xl' : 'rounded-lg'}`}
@@ -216,16 +216,6 @@ function WebFrame({ src, title, cardIndex, fromFront, liveUrl, isDesktop, sectio
         zIndex: cardIndex + 1,
       }}
     >
-      {/* <div className={`flex items-center gap-1.5 bg-white/95 border-b border-black/10 ${isDesktop ? 'px-3 py-2' : 'px-2 py-1.5'}`}>
-        <div className={`rounded-full bg-red-400/80    ${isDesktop ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
-        <div className={`rounded-full bg-yellow-400/80 ${isDesktop ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
-        <div className={`rounded-full bg-green-400/80  ${isDesktop ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
-        <div className={`flex-1 rounded-sm bg-black/8 flex items-center justify-center overflow-hidden ${isDesktop ? 'mx-2 h-4' : 'mx-1 h-3'}`}>
-          <span className={`text-black/30 font-mono tracking-wide truncate px-1 ${isDesktop ? 'text-[8px]' : 'text-[7px]'}`}>
-            {liveUrl ?? 'https://example.com'}
-          </span>
-        </div>
-      </div> */}
       <div className={`relative w-full bg-white h-full`}>
         <Image
           src={src}

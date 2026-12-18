@@ -7,11 +7,6 @@ import { CapabilityItem, EmojiItem, TABS, TagItem } from '@/data/capabilities';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/all';
 
-interface BodyLabel {
-  el: HTMLDivElement;
-  body: Matter.Body;
-}
-
 gsap.registerPlugin(ScrollTrigger);
 
 const MyCapabilities = () => {
@@ -45,6 +40,7 @@ const MyCapabilities = () => {
       velocityIterations: 4,
     });
     engineRef.current = engine;
+    const domMap = domMapRef.current;
 
 
 
@@ -203,7 +199,6 @@ const MyCapabilities = () => {
       const eng = engineRef.current;
       if (!eng) { onDone(); return; }
 
-      const domMap = domMapRef.current;
       if (domMap.size === 0) { onDone(); return; }
 
       // Clear pending spawn timers first
@@ -331,8 +326,8 @@ const MyCapabilities = () => {
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
-      domMapRef.current.forEach(({ el }) => el.remove());
-      domMapRef.current.clear();
+      domMap.forEach(({ el }) => el.remove());
+      domMap.clear();
       Matter.Composite.clear(engine.world, false);
       Matter.Engine.clear(engine);
     };

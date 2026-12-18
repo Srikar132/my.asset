@@ -9,6 +9,8 @@ import { ArrowUp } from 'lucide-react';
 import { useLenis } from '@/providers/ScrollSmoothProvider';
 import { focusRing } from '@/components/ds/styles';
 
+import { playOnReach } from '@/lib/playOnReach';
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export const EMAIL = 'srikarchinthala25@gmail.com';
@@ -71,16 +73,8 @@ export default function Footer() {
     () => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          nameRef.current,
-          { yPercent: 105 },
-          {
-            yPercent: 0,
-            duration: 1.1,
-            ease: 'expo.out',
-            scrollTrigger: { trigger: footerRef.current, start: 'top 85%', once: true },
-          },
-        );
+        const reveal = gsap.fromTo(nameRef.current, { yPercent: 105 }, { yPercent: 0, duration: 1.1, ease: 'expo.out' });
+        if (footerRef.current) playOnReach(reveal, footerRef.current, 'top 85%');
       });
       return () => mm.revert();
     },

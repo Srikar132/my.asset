@@ -6,6 +6,8 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Layers, PenTool, Workflow } from "lucide-react";
 
+import { playOnReach } from "@/lib/playOnReach";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const ROWS = [
@@ -32,10 +34,11 @@ export default function HomeStrengths() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.set(rules, { scaleX: 0, transformOrigin: "left center" });
         gsap.set(rows, { autoAlpha: 0, y: 24 });
-        gsap
-          .timeline({ scrollTrigger: { trigger: section, start: "top 75%", once: true } })
+        const reveal = gsap
+          .timeline()
           .to(rules, { scaleX: 1, duration: 1, ease: "expo.out", stagger: 0.12 })
           .to(rows, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.12 }, 0.1);
+        playOnReach(reveal, section, "top 75%");
       });
 
       return () => mm.revert();

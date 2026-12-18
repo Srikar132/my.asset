@@ -8,6 +8,8 @@ import { Button } from "@/components/ds/primitives";
 import { usePageTransition } from "@/components/site/TransitionProvider";
 import { EMAIL } from "@/components/Footer";
 
+import { playOnReach } from "@/lib/playOnReach";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /** Closing call to action on the home page. */
@@ -24,14 +26,14 @@ export default function HomeContact() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.set(items, { autoAlpha: 0, y: 36 });
-        gsap.to(items, {
+        const reveal = gsap.to(items, {
           autoAlpha: 1,
           y: 0,
           duration: 0.85,
           ease: "power3.out",
           stagger: 0.1,
-          scrollTrigger: { trigger: section, start: "top 75%", once: true },
         });
+        playOnReach(reveal, section, "top 75%");
       });
 
       return () => mm.revert();
