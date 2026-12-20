@@ -68,11 +68,11 @@ export function WorkCard({
             className="absolute inset-0 size-full object-cover"
           />
         ) : frame === "phones" ? (
-          <div className="flex size-full items-start justify-center gap-[4%] bg-panel pt-[8%]">
+          <div className="flex size-full items-start justify-center gap-[4%] bg-card bg-[radial-gradient(ellipse_at_50%_0%,rgb(124_183_255/0.22),transparent_70%)] pt-[8%]">
             {phones.map((src, i) => (
               <div
                 key={src}
-                className={`relative aspect-9/19 w-[24%] overflow-hidden rounded-[18px] border-[3px] border-page bg-page shadow-xl ${i === 1 ? "" : "mt-[6%]"}`}
+                className={`relative aspect-9/19 w-[24%] overflow-hidden rounded-[18px] border-[3px] border-fg/25 bg-page shadow-2xl shadow-black/60 ${i === 1 ? "" : "mt-[6%]"}`}
               >
                 <Image src={src} alt={`${name} app screen ${i + 1}`} fill sizes="120px" className="object-cover object-top" />
               </div>

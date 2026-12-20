@@ -79,13 +79,13 @@ app/
   layout.tsx            # fonts, SmoothScrollProvider > TransitionProvider > SiteNav, #smooth-wrapper
   globals.css           # Tailwind, tokens, Lenis CSS
   (root)/page.tsx       # home
-  works/                # page.tsx (grid), [slug]/page.tsx (case study), ui/page.tsx (UI showcase), template.tsx (page-in)
+  works/                # page.tsx (grid), [slug]/page.tsx (case study), template.tsx (page-in)
   contact/page.tsx      # contact + Footer
   design/page.tsx       # kitchen sink (SiteNav hides here)
 components/             # home sections, Contact, Footer
 components/ds/          # design system
 components/site/        # SiteNav, TransitionProvider
-components/works/       # WorksExplorer, WorksGrid, WorkDetail, EdgeTab, UiShowcase
+components/works/       # WorksExplorer, WorksGrid, WorkDetail, Gallery
 data/                   # projects.ts, capabilities.ts, works/*.md
 lib/                    # works.ts, playOnReach.ts
 providers/              # ScrollSmoothProvider.tsx
@@ -109,9 +109,9 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 
 ### Data
 - `data/projects.ts`: hackathon `Project[]` for the home Projects stack. Default export.
-- `lib/works.ts`: single source for `/works`. `WorkProject` has `slug`, `type` (`product | client | ui`), `name`, `description`, `category`, `techStack`, `kind` (`app | website`), `images`, optional `video`, `badge`, `github`, `live`, `contentPath`, `architecture`. Hackathon works reuse `data/projects.ts`. Helpers `getWork`, `workHref`. Works with a `contentPath` get a case-study page rendered from `data/works/*.md` (`lockin`, `nexus-ai`, `heal-verse`); others link straight to `live`.
+- `lib/works.ts`: single source for `/works`. `WorkProject` has `slug`, `type` (`product | client`), `name`, `description`, `category`, `techStack`, `kind` (`app | website`), `images`, optional `video`, `badge`, `github`, `live`, `contentPath`, `architecture`. Hackathon works reuse `data/projects.ts`. Helpers `getWork`, `workHref`. Works with a `contentPath` get a case-study page rendered from `data/works/*.md` (`staylit`, `nexus-ai`, `heal-verse`, `infraink`); others link straight to `live`.
 - `data/capabilities.ts`: `TABS` for the skills board; items are `{ kind: 'tag', data }` pills with a tone (colors defined at the top of the file).
-- Work images: `public/works/`, `public/nala-armoire.png`, `public/treekart.png`.
+- Work images: one folder per project, `public/projects/<project-name>/shot-N.webp` (WebP, status bars cropped for app screens). No other image folders for works. The home page shows only StayLit, Nexus AI and Heal Verse (`data/projects.ts`); `/works` shows everything (`lib/works.ts`).
 
 ### Home components
 | File | Role |
@@ -126,7 +126,7 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 | `LeftBrace.tsx` / `RightBrace.tsx` | SVG braces. Accept `pathRef` (DrawSVG), `color`, `visibility`, `strokeWidth`. |
 
 ### Works components
-`WorksExplorer` (header, `EdgeTab` to `/works/ui`, `WorksGrid`, `ClosingCta`), `WorksGrid` (`md:2 / xl:3` columns of `WorkCard`), `WorkDetail` (case study: buttons, tags, screenshots, `SystemDiagram`, sticky "On this page", `Prose`), `EdgeTab` (desktop only, fixed to the screen edge inside a clipping wrapper so it never causes horizontal scroll; phones get a normal button), `UiShowcase` (empty state until UI shots exist).
+`WorksExplorer` (header, `WorksGrid`, `ClosingCta`), `WorksGrid` (`md:2 / xl:3` columns of `WorkCard`), `WorkDetail` (case study: buttons, tags, screenshots, `SystemDiagram`, sticky "On this page", `Prose`). Case-study screenshots use `Gallery` (hero plus masonry, ratios read server-side by `lib/imageSizes.ts`).
 
 ### Contact
 `Contact.tsx` (`/contact`): heading on top, then two columns sharing top and bottom edges (photo + social pills left; intro + fill-in-the-blank sentence form + send button right). EmailJS fields `from_name`, `reply_to`, `message`. Blanks sit in `whitespace-nowrap` spans with their punctuation so a full stop never wraps alone.

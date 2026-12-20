@@ -48,9 +48,7 @@ No existing page changes until this direction is approved.
 - [ ] Strengths section: full stack, UI design, system design
 - [ ] About: concrete facts, not only a general paragraph
 - [x] `/works` cards are thumbnail-only (image, name, category). No filters
-- [x] `/works/ui` UI showcase page, reached from an edge tab on `/works`; shows the design language
-- [ ] UI shots: add them as works with `type: "ui"` (see `lib/works.ts`), then build the lightbox viewer
-- [ ] Hover-video thumbnails: drop an `.mp4` in `public/works/` and set `video` on the work
+- [ ] Hover-video thumbnails: drop an `.mp4` in `public/projects/<project-name>/` and set `video` on the work
 - [ ] Skills: replace or restyle the physics board; remove 🍑, 👻, "No code"
 - [x] `/works`: same look as home, thumbnails, details visible without hover (filters not done)
 - [x] `/works/[slug]`: premium Markdown page with meta, contents list, architecture diagram, screenshots

@@ -150,20 +150,20 @@ export default async function DesignPage() {
             <WorkCard
               name="NaLa Armoire"
               category="Client · Fashion store"
-              image="/nala-armoire.png"
+              image="/projects/nala-armoire/shot-1.webp"
               href="#work"
             />
             <WorkCard
               name="InfraInk"
               category="Publishing platform"
-              image="/works/infraink.png"
+              image="/projects/infraink/shot-1.webp"
               imagePosition="left top"
               href="#work"
             />
             <WorkCard
               name="TreeKart"
               category="Client · Agri rental"
-              image="/treekart.png"
+              image="/projects/treekart/shot-1.webp"
               href="#work"
             />
             <WorkCard

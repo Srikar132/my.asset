@@ -2,7 +2,7 @@ import projects from "@/data/projects";
 
 export type ArchitectureLayer = { label: string; name: string; note: string; highlight?: boolean };
 
-export type WorkType = "product" | "client" | "ui";
+export type WorkType = "product" | "client";
 
 export type WorkProject = {
   slug: string;
@@ -31,18 +31,17 @@ const hackathon = (title: string) => projects.find((project) => project.title ==
 
 export const works: WorkProject[] = [
   {
-    slug: "lockin",
+    slug: "staylit",
     type: "product",
-    name: "LockIn",
+    name: "StayLit",
     description:
       "AI-powered digital wellness platform with system-level app blocking, real-time usage tracking, and intelligent productivity assistance.",
     category: "AI + Android system",
     techStack: ["Flutter", "Kotlin", "Firebase"],
     kind: "app",
-    images: hackathon("LockIn").images,
-    badge: "Hackoverflow 2k25 winner",
+    images: hackathon("StayLit").images,
     github: "https://github.com/Srikar132/lockin",
-    contentPath: "lockin.md",
+    contentPath: "staylit.md",
     architecture: [
       { label: "Interface", name: "Flutter app", note: "One cross-platform UI" },
       { label: "Native layer", name: "Kotlin", note: "App blocking and usage data on Android", highlight: true },
@@ -60,7 +59,6 @@ export const works: WorkProject[] = [
     techStack: ["Next.js", "FastAPI", "LangGraph"],
     kind: "website",
     images: hackathon("NEXUS AI").images,
-    badge: "Hackathon consolation prize",
     github: "https://github.com/Srikar132/nexus-ai",
     contentPath: "nexus-ai.md",
     architecture: [
@@ -80,7 +78,6 @@ export const works: WorkProject[] = [
     techStack: ["React Native", "Spring Boot", "AI"],
     kind: "app",
     images: hackathon("HEAL VERSE").images,
-    badge: "Vedic Vision Hackathon winner",
     github: "https://github.com/Srikar132/healverse-server",
     contentPath: "heal-verse.md",
     architecture: [
@@ -91,6 +88,23 @@ export const works: WorkProject[] = [
     architectureCaption: "AI is a feature inside the product, not the product itself.",
   },
   {
+    slug: "infraink",
+    type: "product",
+    name: "InfraInk",
+    description: "A blogging and publishing platform where writers share ideas and readers join the conversation.",
+    category: "Publishing platform",
+    techStack: ["Web design", "Development"],
+    kind: "website",
+    images: [
+      "/projects/infraink/shot-1.webp",
+      "/projects/infraink/shot-2.webp",
+      "/projects/infraink/shot-3.webp",
+      "/projects/infraink/shot-4.webp",
+      "/projects/infraink/shot-5.webp",
+    ],
+    contentPath: "infraink.md",
+  },
+  {
     slug: "nala-armoire",
     type: "client",
     name: "NaLa Armoire",
@@ -98,7 +112,7 @@ export const works: WorkProject[] = [
     category: "Client · Fashion store",
     techStack: ["Web design", "Development"],
     kind: "website",
-    images: ["/nala-armoire.png"],
+    images: ["/projects/nala-armoire/shot-1.webp"],
     live: "https://nalaarmoire.com",
   },
   {
@@ -109,7 +123,7 @@ export const works: WorkProject[] = [
     category: "Client · Agri rental",
     techStack: ["Development"],
     kind: "website",
-    images: ["/treekart.png"],
+    images: ["/projects/treekart/shot-1.webp"],
     live: "https://treekart.in",
   },
 ];

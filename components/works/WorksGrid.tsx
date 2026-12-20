@@ -9,7 +9,6 @@ export default function WorksGrid({ works }: { works: WorkProject[] }) {
           key={work.slug}
           name={work.name}
           category={work.category}
-          badge={work.badge}
           image={work.images[0]}
           video={work.video}
           frame={work.kind === "app" ? "phones" : "browser"}

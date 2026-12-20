@@ -71,23 +71,32 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Slim scrollbar: page-colored track, muted pill thumb, sky accent on hover. */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--surface);
+  background: #0e0e10;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--gray-600);
-  border-radius: 5px;
+  background: #2c2c31;
+  border-radius: 999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
-  box-shadow: var(--glow-purple);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: #7cb7ff;
+}
+
+/* Firefox has no ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2c2c31 #0e0e10;
+  }
 }
 
 @layer utilities {

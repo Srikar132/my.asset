@@ -342,12 +342,11 @@ function buildCycler(
 
 const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
   ({ project, style, index }, ref) => {
-    const { title, description, images, urls, category, techStack, achievement } = project;
+    const { title, description, images, urls, category, techStack } = project;
 
     const containerRef = useRef<HTMLDivElement>(null);
     const imageStackRef = useRef<HTMLDivElement>(null);
     const mobileImageStackRef = useRef<HTMLDivElement>(null);
-    const achievementRef = useRef<HTMLParagraphElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const linksRef = useRef<HTMLDivElement>(null);
     const descRef = useRef<HTMLParagraphElement>(null);
@@ -379,7 +378,6 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
           .fromTo(catEls, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' })
           .fromTo(titleRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.2')
           .fromTo(descRef.current, { opacity: 0, y: 20 }, { opacity: 0.6, y: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3')
-          .fromTo(achievementRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.2')
           .fromTo(linksRef.current?.querySelectorAll('a') ?? [],
             { opacity: 0, y: 10 },
             { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.1 },
@@ -404,7 +402,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
       });
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.set([categoryRef.current, mobileCategoryRef.current, titleRef.current, descRef.current, achievementRef.current, linksRef.current?.querySelectorAll('a') ?? []], { opacity: 1, y: 0, x: 0 });
+        gsap.set([categoryRef.current, mobileCategoryRef.current, titleRef.current, descRef.current, linksRef.current?.querySelectorAll('a') ?? []], { opacity: 1, y: 0, x: 0 });
         gsap.set(stack, { opacity: 1, y: 0 });
         gsap.set(mobileStack, { opacity: 1, y: 0 });
 
@@ -441,10 +439,6 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
 
               {/* Title, description, links */}
               <div className="space-y-3 sm:space-y-5">
-                <p
-                  ref={achievementRef}
-                  className="text-white text-xs sm:text-sm leading-relaxed max-w-[340px] opacity-0"
-                >{achievement}</p>
                 <h2
                   ref={titleRef}
                   className="text-[clamp(2rem,6vw,5rem)] font-black leading-none tracking-tight text-white opacity-0"

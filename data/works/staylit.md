@@ -1,4 +1,4 @@
-# LockIn
+# StayLit
 
 ## Objective
 
@@ -24,4 +24,4 @@ Another challenge was keeping the product experience simple while several backgr
 
 ## My Thoughts
 
-LockIn was a useful exercise in going beyond normal CRUD application development. It made me think about mobile architecture, platform capabilities, permissions, and how product ideas change once the operating system becomes part of the system you are building.
+StayLit was a useful exercise in going beyond normal CRUD application development. It made me think about mobile architecture, platform capabilities, permissions, and how product ideas change once the operating system becomes part of the system you are building.

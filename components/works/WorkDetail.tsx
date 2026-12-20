@@ -1,12 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ClosingCta, SystemDiagram } from "@/components/ds/blocks";
 import Prose, { slugify } from "@/components/ds/Prose";
 import { Button, Eyebrow, Tag, focusRing } from "@/components/ds/primitives";
+import Gallery from "@/components/works/Gallery";
+import { getImageRatios } from "@/lib/imageSizes";
 import type { WorkProject } from "@/lib/works";
 
-export default function WorkDetail({ work, content }: { work: WorkProject; content: string }) {
+export default async function WorkDetail({ work, content }: { work: WorkProject; content: string }) {
   const headings = [...content.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim());
 
   return (
@@ -21,7 +22,6 @@ export default function WorkDetail({ work, content }: { work: WorkProject; conte
           </Link>
 
           <div className="flex flex-wrap gap-2">
-            {work.badge && <Tag tone="highlight">{work.badge}</Tag>}
             <Tag>{work.category}</Tag>
           </div>
 
@@ -50,23 +50,11 @@ export default function WorkDetail({ work, content }: { work: WorkProject; conte
           </ul>
         </header>
 
-        <section aria-label="Screenshots" className="grid gap-4 sm:grid-cols-3">
-          {work.images.slice(0, work.kind === "app" ? 3 : 1).map((src, i) => (
-            <div
-              key={src}
-              className={`relative overflow-hidden rounded-[28px] border border-fg/15 bg-card ${work.kind === "app" ? "aspect-9/16" : "aspect-16/10 sm:col-span-3"}`}
-            >
-              <Image
-                src={src}
-                alt={`${work.name} screenshot ${i + 1}`}
-                fill
-                sizes={work.kind === "app" ? "(min-width: 640px) 33vw, 100vw" : "100vw"}
-                className="object-cover object-top"
-                priority={i === 0}
-              />
-            </div>
-          ))}
-        </section>
+        {work.images.length > 0 && (
+          <section aria-label="Screenshots">
+            <Gallery images={await getImageRatios(work.images)} name={work.name} />
+          </section>
+        )}
 
         {work.architecture && (
           <section aria-label="Architecture" className="space-y-5">

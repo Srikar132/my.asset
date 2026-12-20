@@ -15,60 +15,87 @@ export type CapabilityItem =
   | { kind: 'tag';   data: TagItem }
   | { kind: 'emoji'; data: EmojiItem };
  
-// Pill palette, tuned for the cream skills board and the dark site theme.
-const INK = { color: '#0e0e10', textColor: '#ffffff' };
-const SKY = { color: '#7cb7ff', textColor: '#0e0e10' };
-const SAND = { color: '#dcdcd6', textColor: '#0e0e10' };
-const SLATE = { color: '#2a2a30', textColor: '#ffffff' };
-const WHITE = { color: '#ffffff', textColor: '#0e0e10' };
+// Pill palette: the original multi-color set.
+const ORANGE = { color: '#f4956a', textColor: '#ffffff' };
+const BLUE = { color: '#7b9ec9', textColor: '#ffffff' };
+const PINK = { color: '#f06292', textColor: '#ffffff' };
+const GREEN = { color: '#2d6a4f', textColor: '#ffffff' };
+const GRAY = { color: '#9e9e9e', textColor: '#ffffff' };
+const BLACK = { color: '#1a1a1a', textColor: '#ffffff' };
+const TS = { color: '#3178c6', textColor: '#ffffff' };
+const LIME = { color: '#0ae448', textColor: '#000000' };
+const AMBER = { color: '#ffb347', textColor: '#000000' };
+const PURPLE = { color: '#c084fc', textColor: '#ffffff' };
 
 const tag = (label: string, tone: { color: string; textColor: string }, rotated = false): CapabilityItem => ({
   kind: 'tag',
   data: { label, ...tone, rotated },
 });
 
+const emoji = (e: string, color: string): CapabilityItem => ({ kind: 'emoji', data: { emoji: e, color } });
+
 const CORE_CAPABILITIES: CapabilityItem[] = [
-  tag('UI design', SKY),
-  tag('Design systems', INK),
-  tag('Full-stack', SAND, true),
-  tag('Motion & interaction', SLATE),
-  tag('Web apps', WHITE),
-  tag('Mobile apps', SKY, true),
-  tag('System design', INK),
-  tag('APIs & backends', SAND),
-  tag('Performance', WHITE),
-  tag('Accessibility', SLATE),
-  tag('AI features', SKY),
-  tag('Creative frontend', INK, true),
-  tag('SEO', SAND),
-  tag('eCommerce', WHITE),
+  tag('UI design', PINK),
+  tag('Design systems', GREEN),
+  emoji('🎯', '#7b9ec9'),
+  tag('Full-stack', GRAY, true),
+  tag('Motion & interaction', GREEN),
+  emoji('🤝', '#f06292'),
+  tag('Web apps', ORANGE),
+  emoji('⭐', '#f4956a'),
+  tag('Mobile apps', PURPLE, true),
+  tag('System design', BLUE),
+  emoji('👻', '#2d6a4f'),
+  tag('APIs & backends', AMBER),
+  tag('Performance', GRAY),
+  emoji('🎮', '#ffb347'),
+  tag('Accessibility', TS),
+  tag('AI features', BLUE),
+  emoji('🖥️', '#c084fc'),
+  tag('Creative frontend', ORANGE, true),
+  emoji('🏅', '#7b9ec9'),
+  tag('SEO', ORANGE, true),
+  emoji('🤖', '#f06292'),
+  tag('eCommerce', GREEN),
+  emoji('🍑', '#f4956a'),
+  emoji('🎨', '#2d6a4f'),
 ];
 
 const TECH_STACKS: CapabilityItem[] = [
-  tag('React', SKY),
-  tag('Next.js', INK),
-  tag('TypeScript', SLATE),
-  tag('Tailwind CSS', WHITE),
-  tag('GSAP', SAND, true),
-  tag('Node.js', INK),
-  tag('React Native', SKY),
-  tag('PostgreSQL', SLATE),
-  tag('Supabase', WHITE),
-  tag('Prisma', SAND),
-  tag('Matter.js', SKY, true),
-  tag('Vercel', INK),
+  tag('React', BLUE),
+  emoji('⚛️', '#7b9ec9'),
+  tag('Next.js', BLACK),
+  emoji('🚀', '#f06292'),
+  tag('TypeScript', TS),
+  tag('Tailwind CSS', PINK),
+  emoji('🎨', '#f4956a'),
+  tag('GSAP', LIME, true),
+  emoji('✨', '#2d6a4f'),
+  tag('Node.js', GREEN),
+  tag('React Native', ORANGE),
+  tag('PostgreSQL', BLUE),
+  emoji('🛠️', '#ffb347'),
+  tag('Supabase', LIME),
+  tag('Prisma', GRAY),
+  tag('Matter.js', PURPLE, true),
+  tag('Vercel', BLACK),
 ];
 
 const SERVICES: CapabilityItem[] = [
-  tag('Design to code', SKY),
-  tag('MVP build', INK),
-  tag('Landing pages', SAND, true),
-  tag('UI / UX audit', SLATE),
-  tag('Full-stack apps', WHITE),
-  tag('Design systems', INK),
-  tag('Code review', SKY),
-  tag('Freelance', SAND),
-  tag('Mentoring', WHITE, true),
+  tag('Design to code', ORANGE),
+  emoji('🎯', '#7b9ec9'),
+  tag('MVP build', GRAY),
+  emoji('💡', '#f06292'),
+  tag('Landing pages', PINK, true),
+  emoji('⚡', '#ffb347'),
+  tag('UI / UX audit', BLUE),
+  emoji('🔍', '#c084fc'),
+  tag('Full-stack apps', GREEN),
+  tag('Design systems', AMBER),
+  tag('Code review', PINK),
+  emoji('📦', '#f4956a'),
+  tag('Freelance', LIME),
+  tag('Mentoring', TS, true),
 ];
 
 // Tab config — add new tabs here, everything else is automatic
