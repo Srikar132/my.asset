@@ -96,7 +96,8 @@ const MyCapabilities = () => {
 
           if (item.kind === 'tag') {
             const tag = item.data as TagItem;
-            const s = stgW < 640 ? 0.8 : 1; // smaller pills on phones
+            // Pills scale with the stage: smaller on phones, bigger on desktop where there is room.
+            const s = stgW < 640 ? 0.8 : stgW < 1024 ? 1.1 : stgW < 1440 ? 1.5 : 1.75;
             const pW = Math.min(stgW - 24, Math.max(110 * s, (tag.label.length * 11.5 + 52) * s));
             const pH = 52 * s;
             const fontPx = 15 * s;
