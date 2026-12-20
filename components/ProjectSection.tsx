@@ -1,14 +1,14 @@
 'use client';
 
 import { Project } from '@/data/projects';
-import { Flip, gsap } from 'gsap/all';
+import { gsap } from 'gsap/all';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
 import React, { forwardRef, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import Link from 'next/link';
 
-gsap.registerPlugin(ScrollTrigger, Flip);
+gsap.registerPlugin(ScrollTrigger);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Stack math
@@ -286,53 +286,84 @@ function ImageStack({ stackRef, images, title, liveUrl, type, isDesktop, section
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GSAP cycler
+// The front card slips off toward the bottom-left and fades while the rest step
+// forward, then it re-enters at the back (rises in from below). Transforms only,
+// no Flip state reads, so each step is one cheap timeline. It runs only while the
+// stack is on screen and the tab is visible.
 // ─────────────────────────────────────────────────────────────────────────────
 
-function buildCycler(
-  stackEl: HTMLDivElement,
-  timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>,
-  rafRef: React.MutableRefObject<number | null>,
-  interval: number,
-  initialDelay: number,
-  imageCount: number,
-) {
-  if (imageCount < 2) return;
+function slot(position: number, total: number) {
+  return { y: -position * PEEK_Y, scale: 1 - position * SCALE_DEC, zIndex: total - position };
+}
 
+function buildCycler(stackEl: HTMLDivElement, interval: number, initialDelay: number): () => void {
   const inner = stackEl.firstElementChild as HTMLDivElement | null;
-  if (!inner) return;
+  if (!inner) return () => {};
 
-  const cycle = () => {
-    const cards = Array.from(inner.children) as HTMLElement[];
-    if (cards.length < 2) return;
+  // order[0] is the front card; DOM order is left alone.
+  const order = Array.from(inner.children) as HTMLElement[];
+  const total = order.length;
+  if (total < 2) return () => {};
 
-    const state = Flip.getState(cards);
+  order.forEach((card, p) =>
+    gsap.set(card, { ...slot(p, total), transformOrigin: 'bottom center', force3D: true }),
+  );
 
-    inner.insertBefore(cards[cards.length - 1], cards[0]);
+  let call: gsap.core.Tween | null = null;
+  let tl: gsap.core.Timeline | null = null;
+  let running = false;
 
-    const updated = Array.from(inner.children) as HTMLElement[];
-    updated.forEach((card, i) => {
-      const fromFront = updated.length - 1 - i;
-      card.style.zIndex = String(i + 1);
-      card.style.transform = stackTransform(fromFront);
-      card.style.transformOrigin = 'bottom center';
+  const step = () => {
+    const front = order.shift()!;
+    order.push(front);
+
+    tl = gsap.timeline({ onComplete: schedule });
+    // Front card leaves.
+    tl.to(front, { xPercent: -8, yPercent: 6, opacity: 0, transformOrigin: 'bottom left', duration: 0.3, ease: 'expo.out' }, 0);
+    // Everyone else steps forward one slot.
+    order.slice(0, -1).forEach((card, p) => {
+      tl!.to(card, { ...slot(p, total), duration: 0.6, ease: 'sine.inOut' }, 0);
     });
-
-    Flip.from(state, {
-      duration: 0.7,
-      ease: 'power3.inOut',
-      stagger: 0.06,
-      onStart() {
-        const newFront = updated[updated.length - 1];
-        gsap.fromTo(newFront, { scale: 0.9 }, { scale: 1, duration: 0.5, ease: 'back.out(1.4)' });
-      },
-    });
-
-    timerRef.current = setTimeout(() => {
-      rafRef.current = requestAnimationFrame(cycle);
-    }, interval);
+    // Leaving card re-enters at the back.
+    tl.set(front, { ...slot(total - 1, total), xPercent: 0, yPercent: 0, transformOrigin: 'bottom center' }, 0.3);
+    tl.fromTo(front, { yPercent: 20, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'expo.out' }, 0.3);
   };
 
-  timerRef.current = setTimeout(cycle, initialDelay);
+  const schedule = () => {
+    call?.kill();
+    if (running) call = gsap.delayedCall(interval / 1000, step);
+  };
+
+  const start = () => {
+    if (running) return;
+    running = true;
+    call?.kill();
+    call = gsap.delayedCall(initialDelay / 1000, step);
+  };
+  const stop = () => {
+    running = false;
+    call?.kill();
+  };
+
+  let inView = false;
+  const sync = () => (inView && !document.hidden ? start() : stop());
+  const st = ScrollTrigger.create({
+    trigger: stackEl,
+    start: 'top bottom',
+    end: 'bottom top',
+    onToggle: (self) => {
+      inView = self.isActive;
+      sync();
+    },
+  });
+  document.addEventListener('visibilitychange', sync);
+
+  return () => {
+    stop();
+    tl?.kill();
+    st.kill();
+    document.removeEventListener('visibilitychange', sync);
+  };
 }
 
 
@@ -352,10 +383,6 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
     const descRef = useRef<HTMLParagraphElement>(null);
     const categoryRef = useRef<HTMLDivElement>(null);
     const mobileCategoryRef = useRef<HTMLDivElement>(null);
-    const loopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const mobileLoopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const loopRafRef = useRef<number | null>(null);
-    const mobileLoopRafRef = useRef<number | null>(null);
 
     useGSAP(() => {
       const section = containerRef.current;
@@ -363,14 +390,8 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
       const mobileStack = mobileImageStackRef.current;
       if (!section) return;
 
-      const clearLoops = () => {
-        if (loopTimerRef.current) { clearTimeout(loopTimerRef.current); loopTimerRef.current = null; }
-        if (mobileLoopTimerRef.current) { clearTimeout(mobileLoopTimerRef.current); mobileLoopTimerRef.current = null; }
-        if (loopRafRef.current) { cancelAnimationFrame(loopRafRef.current); loopRafRef.current = null; }
-        if (mobileLoopRafRef.current) { cancelAnimationFrame(mobileLoopRafRef.current); mobileLoopRafRef.current = null; }
-      };
-
       const mm = gsap.matchMedia();
+      const cleanups: Array<() => void> = [];
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const catEls = [categoryRef.current, mobileCategoryRef.current].filter(Boolean);
@@ -389,7 +410,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
             opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
             scrollTrigger: { trigger: section, start: 'top 75%', once: true },
           });
-          buildCycler(stack, loopTimerRef, loopRafRef, 3000, 2200, (images ?? []).length);
+          cleanups.push(buildCycler(stack, 3000, 2200));
         }
 
         if (mobileStack) {
@@ -397,7 +418,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
             opacity: 1, y: 0, duration: 0.85, ease: 'power3.out',
             scrollTrigger: { trigger: section, start: 'top 78%', once: true },
           });
-          buildCycler(mobileStack, mobileLoopTimerRef, mobileLoopRafRef, 4000, 2500, (images ?? []).length);
+          cleanups.push(buildCycler(mobileStack, 4000, 2500));
         }
       });
 
@@ -405,12 +426,9 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
         gsap.set([categoryRef.current, mobileCategoryRef.current, titleRef.current, descRef.current, linksRef.current?.querySelectorAll('a') ?? []], { opacity: 1, y: 0, x: 0 });
         gsap.set(stack, { opacity: 1, y: 0 });
         gsap.set(mobileStack, { opacity: 1, y: 0 });
-
-        if (stack) buildCycler(stack, loopTimerRef, loopRafRef, 3000, 2200, (images ?? []).length);
-        if (mobileStack) buildCycler(mobileStack, mobileLoopTimerRef, mobileLoopRafRef, 4000, 2500, (images ?? []).length);
       });
 
-      return () => { mm.revert(); clearLoops(); };
+      return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
     }, { scope: containerRef });
 
     return (
