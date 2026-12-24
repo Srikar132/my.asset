@@ -151,6 +151,12 @@ export default function HeroSection() {
       window.dispatchEvent(new Event('intro:done'));
     }, '-=0.4');
 
+    // Reduced motion: jump to the finished intro. Deferred one tick so the nav is already
+    // listening for `intro:done`.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.delayedCall(0.1, () => tl.progress(1));
+    }
+
     history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);   
 

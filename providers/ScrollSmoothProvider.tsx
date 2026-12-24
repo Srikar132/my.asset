@@ -26,9 +26,10 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     // lerp (frame-rate independent) smoothing feels lighter/snappier than a long
     // fixed duration — reduces the "stuck" feel around pinned sections.
-    const l = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 1 });
+    // Reduced motion keeps Lenis (stop/start/scrollTo are used elsewhere) but no smoothing.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const l = new Lenis({ lerp: 0.09, smoothWheel: !reduce, wheelMultiplier: 1 });
     l.scrollTo(0, { immediate: true });
-    setLenis(l);
 
     // Single rAF loop for Lenis (via gsap.ticker) → one clock, no double-driving.
     const tick = (time: number) => l.raf(time * 1000);
@@ -39,7 +40,11 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     // Recalc all trigger positions once late-arriving layout has settled:
     // after paint, after web fonts swap in, and after full window load.
     const refresh = () => ScrollTrigger.refresh();
-    const raf1 = requestAnimationFrame(refresh);
+    const raf1 = requestAnimationFrame(() => {
+      // Shared from a callback, not the effect body, to avoid a cascading render.
+      setLenis(l);
+      refresh();
+    });
     window.addEventListener("load", refresh);
     if (typeof document !== "undefined" && "fonts" in document) {
       document.fonts.ready.then(refresh).catch(() => {});

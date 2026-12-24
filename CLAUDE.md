@@ -94,7 +94,7 @@ providers/              # ScrollSmoothProvider.tsx
 Home page order: `HeroSection > Projects > AboutMe > HomeStrengths > MyCapabilities > HomeContact > Footer`.
 
 ### Providers
-- `providers/ScrollSmoothProvider.tsx`: creates Lenis (`lerp: 0.09`), pumps it from `gsap.ticker`, disables `lagSmoothing`, syncs `ScrollTrigger.update`, forces `history.scrollRestoration = "manual"` and jump-to-top on load, refreshes ScrollTriggers after rAF / `load` / `document.fonts.ready`, sets `ignoreMobileResize`. Exposes `useLenis()`. Wraps children in `#smooth-wrapper > #smooth-content`. Known lint error: it sets state inside an effect (pre-existing).
+- `providers/ScrollSmoothProvider.tsx`: creates Lenis (`lerp: 0.09`), pumps it from `gsap.ticker`, disables `lagSmoothing`, syncs `ScrollTrigger.update`, forces `history.scrollRestoration = "manual"` and jump-to-top on load, refreshes ScrollTriggers after rAF / `load` / `document.fonts.ready`, sets `ignoreMobileResize`. Exposes `useLenis()`. Wraps children in `#smooth-wrapper > #smooth-content`. With reduced motion, smoothing is off.
 - `globals.css` keeps the scrollbar track while Lenis is stopped (`.lenis-stopped { overflow-y: scroll }`) so the layout does not jump during transitions. Lenis still blocks wheel and touch input.
 - Avoid tiny or redundant pins and `anticipatePin`; they stutter with Lenis. Prefer `scrub` + `invalidateOnRefresh`.
 

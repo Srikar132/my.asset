@@ -100,7 +100,7 @@ const Projects = () => {
                 onRefresh: (self) => self.isActive && setIndex(i + 1, false),
             });
 
-            if (i === total - 1) return;
+            if (i === total - 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             gsap.fromTo(section, { scale: 1, opacity: 1 }, {
                 scale: 0.93,
                 opacity: 0.65,

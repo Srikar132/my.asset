@@ -89,9 +89,10 @@ const MyCapabilities = () => {
       if (!stg || !eng) return;
 
       const stgW = stg.offsetWidth;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       items.forEach((item, i) => {
-        const timer = setTimeout(() => {
+        const add = () => {
           if (!engineRef.current) return;
 
           if (item.kind === 'tag') {
@@ -189,10 +190,16 @@ const MyCapabilities = () => {
             domMapRef.current.set(body.id, { el, hw: r, hh: r });
             Matter.Composite.add(eng.world, body);
           }
-        }, i * 110);
+        };
 
-        spawnTimers.current.push(timer);
+        if (reduce) add();
+        else spawnTimers.current.push(setTimeout(add, i * 110));
       });
+
+      // Reduced motion: run the fall ahead of time so pills appear already at rest.
+      if (reduce) {
+        for (let step = 0; step < 400; step++) Matter.Engine.update(eng, 16);
+      }
     };
 
 
@@ -210,12 +217,13 @@ const MyCapabilities = () => {
       const elements: HTMLDivElement[] = [];
       domMap.forEach(({ el }) => elements.push(el));
 
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       gsap.to(elements, {
-        y: '+=120',
+        y: reduce ? '+=0' : '+=120',
         opacity: 0,
-        duration: 0.35,
+        duration: reduce ? 0 : 0.35,
         ease: 'power2.in',
-        stagger: { amount: 0.15, from: 'random' },
+        stagger: { amount: reduce ? 0 : 0.15, from: 'random' },
         onComplete: () => {
           // Remove DOM elements
           elements.forEach(el => el.remove());
