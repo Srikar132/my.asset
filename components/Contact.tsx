@@ -69,7 +69,8 @@ export default function Contact() {
       await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, { publicKey: PUBLIC_KEY });
       setStatus('success');
       formRef.current.reset();
-    } catch {
+    } catch (err) {
+      console.error('EmailJS send failed:', err);
       setStatus('error');
       setError('Something went wrong. Please try again or email me directly.');
     }
