@@ -91,7 +91,7 @@ lib/                    # works.ts, playOnReach.ts
 providers/              # ScrollSmoothProvider.tsx
 ```
 
-Home page order: `HeroSection > Projects > AboutMe > HomeStrengths > MyCapabilities > HomeContact > Footer`.
+Home page order: `HeroSection > Projects > AboutMe > HomeStrengths > MyCapabilities > HomeResume > HomeContact > Footer`.
 
 ### Providers
 - `providers/ScrollSmoothProvider.tsx`: creates Lenis (`lerp: 0.09`), pumps it from `gsap.ticker`, disables `lagSmoothing`, syncs `ScrollTrigger.update`, forces `history.scrollRestoration = "manual"` and jump-to-top on load, refreshes ScrollTriggers after rAF / `load` / `document.fonts.ready`, sets `ignoreMobileResize`. Exposes `useLenis()`. Wraps children in `#smooth-wrapper > #smooth-content`. With reduced motion, smoothing is off.
@@ -104,6 +104,8 @@ Home page order: `HeroSection > Projects > AboutMe > HomeStrengths > MyCapabilit
 - Hero fires `intro:start` and `intro:done` window events.
 - Always use `onLinkClick` for in-site links that should run the transition.
 - `components/site/Cursor.tsx`: custom sky arrow on mouse devices only, moved with `gsap.quickTo`. Grows over links and buttons; steps aside for the native I-beam over text fields.
+
+- `components/site/ColorPreview.tsx`: `?q=ff7a59` (or a color name) previews another accent for that tab; `?q=reset` restores. Use `var(--color-brand)`, not the hex, so the preview reaches it.
 
 ### Scroll reveals
 Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-shot reveals instead of `scrollTrigger: { once: true }`. A plain `once` trigger misses when the page opens already scrolled past the section (back button, nav jump) and leaves content hidden. For state tied to a section (like the project counter), drive it from `onToggle` + `onRefresh`, not from enter/leave events.
@@ -122,6 +124,7 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 | `AboutMe.tsx` | Word-by-word reveal (`playOnReach`). |
 | `HomeStrengths.tsx` | Editorial list (UI design, System design, Full stack): thin rules draw in, rows rise in, sky fill rises on hover. Continues the About text, not cards. |
 | `MyCapabilities.tsx` | Matter.js board on a cream `bg-panel` card. Heading and tabs overlay the card (pointer-events none, tabs auto); the stage fills the whole card so pills fall from its top edge. Pills spawn when the board is visible, waiting for `transition:done` if a transition is running. On resize the walls are rebuilt and stray bodies pulled back in. Smaller pills under 640px. Height `h-svh min-h-[34rem]`. |
+| `HomeResume.tsx` | One slim line with a dog-eared sheet that links to the résumé. Link lives in `data/resume.ts`; renders nothing while empty. |
 | `HomeContact.tsx` | Centered on the page background: the site's braces draw, then part around one giant "Let's talk" link to `/contact`; copy-email pill below. `id="contact"`. |
 | `Footer.tsx` | Four columns (brand, pages, socials, email + live IST clock), back-to-top, and a giant faded all-caps "SRIKAR DEV" sized by JS to span the footer width and cropped to its top 70%. Exports `EMAIL`. Used on home and `/contact`. |
 | `LeftBrace.tsx` / `RightBrace.tsx` | SVG braces. Accept `pathRef` (DrawSVG), `color`, `visibility`, `strokeWidth`. |
@@ -130,7 +133,7 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 `WorksExplorer` (header, `WorksGrid`, `ClosingCta`), `WorksGrid` (`md:2 / xl:3` columns of `WorkCard`), `WorkDetail` (case study: buttons, tags, screenshots, `SystemDiagram`, sticky "On this page", `Prose`). Case-study screenshots use `Gallery` (hero plus masonry, ratios read server-side by `lib/imageSizes.ts`).
 
 ### Contact
-`Contact.tsx` (`/contact`): heading on top, then two columns sharing top and bottom edges (photo + social pills left; intro + fill-in-the-blank sentence form + send button right). EmailJS fields `from_name`, `reply_to`, `message`. Blanks sit in `whitespace-nowrap` spans with their punctuation so a full stop never wraps alone.
+`Contact.tsx` (`/contact`): one centered `max-w-md` column. Short heading, three labelled rounded fields and a full-width send button, then the round portrait between the site braces. Confetti (`lib/cheer.ts`) plays on a browser's first visit. A successful send swaps the form for `Thanks.tsx` (self-drawing tick) and cheers again. EmailJS fields `from_name`, `reply_to`, `message`.
 
 ---
 
@@ -146,5 +149,5 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 - Design on both desktop and mobile; check window resize behavior (physics board, footer name, nav).
 - Hero display font is `--font-display` via raw `var(--font-display)`, not the `@theme` token.
 - Physics pills read inline styles, not Tailwind; colors live in `data/capabilities.ts`.
-- `public/` is expected to hold `favicon.ico`, `og-image.png` (missing, TODO), `github.svg`.
+- `public/` is expected to hold `favicon.ico`, `github.svg`.
 - `TASKS.md` holds the audit list and remaining work (InfraInk entry, UI showcase assets, og-image, accessibility pass).

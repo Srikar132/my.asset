@@ -5,6 +5,7 @@ import SmoothScrollProvider from "@/providers/ScrollSmoothProvider";
 import SiteNav from "@/components/site/SiteNav";
 import TransitionProvider from "@/components/site/TransitionProvider";
 import Cursor from "@/components/site/Cursor";
+import ColorPreview from "@/components/site/ColorPreview";
 
 const sans = Space_Grotesk({
   subsets: ["latin"],
@@ -51,14 +52,6 @@ export const metadata: Metadata = {
       "Explore my projects, skills, and experiments in web development, AI, and open source.",
     url: "https://srikar.dev",
     siteName: "Srikar.dev",
-    images: [
-      {
-        url: "/og-image.png", 
-        width: 1200,
-        height: 630,
-        alt: "Srikar.dev Portfolio Preview",
-      },
-    ],
     locale: "en_IN",
     type: "website",
   },
@@ -88,6 +81,7 @@ export default function RootLayout({
           </TransitionProvider>
         </SmoothScrollProvider>
         <Cursor />
+        <ColorPreview />
       </body>
     </html>
   );
