@@ -4,6 +4,7 @@ import "./globals.css";
 import SmoothScrollProvider from "@/providers/ScrollSmoothProvider";
 import SiteNav from "@/components/site/SiteNav";
 import TransitionProvider from "@/components/site/TransitionProvider";
+import Cursor from "@/components/site/Cursor";
 
 const sans = Space_Grotesk({
   subsets: ["latin"],
@@ -86,6 +87,7 @@ export default function RootLayout({
             </div>
           </TransitionProvider>
         </SmoothScrollProvider>
+        <Cursor />
       </body>
     </html>
   );

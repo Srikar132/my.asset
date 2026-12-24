@@ -103,6 +103,7 @@ Home page order: `HeroSection > Projects > AboutMe > HomeStrengths > MyCapabilit
 - `components/site/TransitionProvider.tsx`: `usePageTransition()` exposes `navigate(href, label)` and `onLinkClick(href, label)`. Full-screen overlay opens with `scaleY` from the center, braces draw (DrawSVG), the label scrambles in, then it routes or jumps, waits two rAFs + 120 ms, and closes. Lenis is stopped during it, so section jumps use `scrollTo(target, { immediate: true, force: true })`. It waits for hash targets to mount and calls `ScrollTrigger.refresh()` first. It sets `document.documentElement.dataset.transitioning` while running and fires a `transition:done` window event when done. Reduced motion skips the animation.
 - Hero fires `intro:start` and `intro:done` window events.
 - Always use `onLinkClick` for in-site links that should run the transition.
+- `components/site/Cursor.tsx`: custom sky arrow on mouse devices only, moved with `gsap.quickTo`. Grows over links and buttons; steps aside for the native I-beam over text fields.
 
 ### Scroll reveals
 Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-shot reveals instead of `scrollTrigger: { once: true }`. A plain `once` trigger misses when the page opens already scrolled past the section (back button, nav jump) and leaves content hidden. For state tied to a section (like the project counter), drive it from `onToggle` + `onRefresh`, not from enter/leave events.
@@ -121,7 +122,7 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 | `AboutMe.tsx` | Word-by-word reveal (`playOnReach`). |
 | `HomeStrengths.tsx` | Editorial list (UI design, System design, Full stack): thin rules draw in, rows rise in, sky fill rises on hover. Continues the About text, not cards. |
 | `MyCapabilities.tsx` | Matter.js board on a cream `bg-panel` card. Heading and tabs overlay the card (pointer-events none, tabs auto); the stage fills the whole card so pills fall from its top edge. Pills spawn when the board is visible, waiting for `transition:done` if a transition is running. On resize the walls are rebuilt and stray bodies pulled back in. Smaller pills under 640px. Height `h-svh min-h-[34rem]`. |
-| `HomeContact.tsx` | Open type on the page background (no card): "Have something to build? Let's talk.", email link, button to `/contact`. `id="contact"`. |
+| `HomeContact.tsx` | Centered on the page background: the site's braces draw, then part around one giant "Let's talk" link to `/contact`; copy-email pill below. `id="contact"`. |
 | `Footer.tsx` | Four columns (brand, pages, socials, email + live IST clock), back-to-top, and a giant faded all-caps "SRIKAR DEV" sized by JS to span the footer width and cropped to its top 70%. Exports `EMAIL`. Used on home and `/contact`. |
 | `LeftBrace.tsx` / `RightBrace.tsx` | SVG braces. Accept `pathRef` (DrawSVG), `color`, `visibility`, `strokeWidth`. |
 

@@ -127,3 +127,20 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+
+/* Custom arrow (components/site/Cursor.tsx) replaces the native pointer while it is on screen. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+/* Highlighted text follows the site accent. */
+::selection {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
