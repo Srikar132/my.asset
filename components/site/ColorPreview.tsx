@@ -4,6 +4,13 @@ import { useEffect } from "react";
 
 const KEY = "preview:accent";
 
+/**
+ * Only hex or a plain color name. `CSS.supports` alone is not enough: it accepts any `var()`
+ * expression, which could carry a `url()` into a `background` and call out to another site.
+ */
+const isColor = (value: string) =>
+  /^(#([0-9a-f]{3}|[0-9a-f]{6})|[a-z]+)$/i.test(value) && CSS.supports("color", value);
+
 /** Black or white, whichever reads better on the given color. */
 function textOn(color: string) {
   const ctx = document.createElement("canvas").getContext("2d");
@@ -26,12 +33,12 @@ export default function ColorPreview() {
 
     try {
       if (value === "reset") return sessionStorage.removeItem(KEY);
-      if (value && CSS.supports("color", value)) sessionStorage.setItem(KEY, value);
+      if (isColor(value)) sessionStorage.setItem(KEY, value);
       else value = sessionStorage.getItem(KEY) ?? "";
     } catch {
       // Storage blocked: the color still applies to this page load.
     }
-    if (!value || !CSS.supports("color", value)) return;
+    if (!isColor(value)) return;
 
     const { style } = document.documentElement;
     for (const name of ["brand", "flair", "pop"]) style.setProperty(`--color-${name}`, value);
