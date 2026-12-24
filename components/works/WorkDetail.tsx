@@ -1,59 +1,89 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, ExternalLink, Github } from "lucide-react";
-import MarkdownContent from "@/components/works/MarkdownContent";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ClosingCta, SystemDiagram } from "@/components/ds/blocks";
+import Prose, { slugify } from "@/components/ds/Prose";
+import { Button, Eyebrow, Tag, focusRing } from "@/components/ds/primitives";
+import Gallery from "@/components/works/Gallery";
+import { getImageRatios } from "@/lib/imageSizes";
 import type { WorkProject } from "@/lib/works";
 
-type WorkDetailProps = { work: WorkProject; content: string };
+export default async function WorkDetail({ work, content }: { work: WorkProject; content: string }) {
+  const headings = [...content.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim());
 
-const linkClassName =
-  "inline-flex items-center gap-1.5 text-[10px] font-medium tracking-[0.16em] uppercase text-foreground/55 transition-colors hover:text-foreground";
-
-export default function WorkDetail({ work, content }: WorkDetailProps) {
   return (
-    <main className="min-h-screen bg-background px-5 py-24 text-foreground sm:px-8 lg:px-12 lg:py-32">
-      <div className="mx-auto max-w-4xl">
-        <Link
-          href="/works"
-          className="inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.16em] text-foreground/35 uppercase transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" /> Back to works
-        </Link>
+    <main className="min-h-screen bg-page px-5 pt-32 pb-24 text-fg sm:px-8">
+      <div className="mx-auto max-w-6xl space-y-14">
+        <header className="space-y-6">
+          <Link
+            href="/works"
+            className={`inline-flex h-11 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-fg ${focusRing}`}
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" /> All works
+          </Link>
 
-        <header className="mt-12 border-b border-white/10 pb-10 sm:mt-16 sm:pb-12">
-          <div className="flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-4xl font-normal tracking-[-0.04em] text-white normal-case sm:text-6xl">
-                {work.name}
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/45 normal-case sm:text-lg">
-                {work.description}
-              </p>
-            </div>
-
-            <div className="flex shrink-0 gap-5">
-              <a className={linkClassName} href={work.github} target="_blank" rel="noreferrer">
-                <Github className="size-3.5" /> GitHub <ArrowUpRight className="size-3" />
-              </a>
-              {work.live ? (
-                <a className={linkClassName} href={work.live} target="_blank" rel="noreferrer">
-                  <ExternalLink className="size-3.5" /> Live <ArrowUpRight className="size-3" />
-                </a>
-              ) : null}
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <Tag>{work.category}</Tag>
           </div>
 
-          <div className="mt-7 flex flex-wrap gap-x-4 gap-y-2">
+          <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">{work.name}</h1>
+          <p className="max-w-2xl text-xl leading-relaxed text-muted">{work.description}</p>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {work.github && (
+              <Button href={work.github}>
+                View code <ArrowUpRight aria-hidden="true" className="size-4" />
+              </Button>
+            )}
+            {work.live && (
+              <Button variant="outline" href={work.live}>
+                Live site
+              </Button>
+            )}
+          </div>
+
+          <ul aria-label="Tech stack" className="flex flex-wrap gap-2 pt-2">
             {work.techStack.map((tech) => (
-              <span key={tech} className="font-mono text-[9px] text-foreground/30 normal-case">
-                {tech}
-              </span>
+              <li key={tech}>
+                <Tag>{tech}</Tag>
+              </li>
             ))}
-          </div>
+          </ul>
         </header>
 
-        <div className="pt-12 sm:pt-16">
-          <MarkdownContent content={content} />
+        {work.images.length > 0 && (
+          <section aria-label="Screenshots">
+            <Gallery images={await getImageRatios(work.images)} name={work.name} />
+          </section>
+        )}
+
+        {work.architecture && (
+          <section aria-label="Architecture" className="space-y-5">
+            <Eyebrow>Architecture</Eyebrow>
+            <SystemDiagram layers={work.architecture} caption={work.architectureCaption ?? ""} />
+          </section>
+        )}
+
+        <div className="grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav aria-label="On this page" className="hidden lg:block">
+            <div className="sticky top-28 space-y-1">
+              <Eyebrow>On this page</Eyebrow>
+              {headings.map((heading) => (
+                <a
+                  key={heading}
+                  href={`#${slugify(heading)}`}
+                  className={`flex min-h-11 items-center text-sm text-muted transition-colors hover:text-fg ${focusRing}`}
+                >
+                  {heading}
+                </a>
+              ))}
+            </div>
+          </nav>
+          <article className="max-w-2xl">
+            <Prose content={content} />
+          </article>
         </div>
+
+        <ClosingCta title="Like what you see?" action="Let's talk" href="/contact" />
       </div>
     </main>
   );

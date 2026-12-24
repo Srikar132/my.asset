@@ -1,188 +1,130 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import emailjs from '@emailjs/browser';
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
-const FONT_MONO = 'var(--font-mono), ui-monospace, monospace';
+import LeftBrace from '@/components/LeftBrace';
+import RightBrace from '@/components/RightBrace';
+import { Button } from '@/components/ds/primitives';
+import Thanks from '@/components/Thanks';
+import { cheer } from '@/lib/cheer';
 
 const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
-const AVATAR = "/myimage.png"
+const AVATAR = '/myimage.png';
+const CHEERED = 'contact:cheered';
 
-const socials = [
-  { label: 'GitHub', href: 'https://github.com/Srikar132', src: 'https://img.icons8.com/fluency/48/github.png' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/srikar-chinthala-b99a5a2a2/', src: 'https://img.icons8.com/color/48/linkedin.png' },
-  { label: 'LeetCode', href: 'https://leetcode.com/u/srikar132/', src: 'https://img.icons8.com/external-tal-revivo-shadow-tal-revivo/24/external-level-up-your-coding-skills-and-quickly-land-a-job-logo-shadow-tal-revivo.png' },
-  { label: 'Email', href: 'mailto:srikarchinthala25@gmail.com', src: 'https://img.icons8.com/fluency/48/gmail-new.png' },
-];
+// text-base keeps iOS from zooming in when a field is focused.
+const field =
+  'w-full border border-fg/15 bg-card px-5 text-base text-fg normal-case transition-colors placeholder:text-muted/60 ' +
+  'hover:border-fg/30 focus:border-brand focus:outline-none';
+const label = 'block pl-5 text-sm font-medium text-muted normal-case';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
 export default function Contact() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-  const revealRef = useRef<HTMLDivElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
+  const [sender, setSender] = useState('');
 
-  useGSAP(
-    () => {
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', once: true },
-      });
-      tl.fromTo(
-        lineRef.current,
-        { scaleY: 0, transformOrigin: 'top center' },
-        { scaleY: 1, duration: 0.8, ease: 'power3.inOut' }
-      ).fromTo(
-        revealRef.current?.querySelectorAll('.c-rise') ?? [],
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: 'power3.out' },
-        '-=0.4'
-      );
-    },
-    { scope: sectionRef }
-  );
+  // Confetti the first time this browser opens the page.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let stop: (() => void) | undefined;
+    // Wait for the page transition to clear the screen.
+    const timer = window.setTimeout(() => {
+      try {
+        if (localStorage.getItem(CHEERED)) return;
+        localStorage.setItem(CHEERED, '1');
+      } catch {
+        return; // Storage blocked: skip rather than cheer on every visit.
+      }
+      stop = cheer();
+    }, 900);
+    return () => {
+      window.clearTimeout(timer);
+      stop?.();
+    };
+  }, []);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formRef.current) return;
+    const form = e.currentTarget;
 
     if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
       setStatus('error');
-      setError('Email service not configured yet.');
+      setError('The form is not set up yet. Please email me directly.');
       return;
     }
 
     setStatus('sending');
     setError('');
     try {
-      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, { publicKey: PUBLIC_KEY });
+      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, form, { publicKey: PUBLIC_KEY });
+      setSender(String(new FormData(form).get('from_name') ?? '').trim());
       setStatus('success');
-      formRef.current.reset();
-    } catch {
+    } catch (err) {
+      console.error('EmailJS send failed:', err);
       setStatus('error');
       setError('Something went wrong. Please try again or email me directly.');
     }
   };
 
-  const inputCls =
-    'w-full bg-white/[0.03] border border-white/10 focus:border-white/40 rounded-xl px-4 py-3.5 text-white placeholder-white/25 outline-none transition-all duration-300 normal-case';
-  const labelCls = 'text-[11px] tracking-[0.25em] uppercase text-white/50 mb-2 block';
-
   return (
-    <section id="contact" ref={sectionRef} className="w-full relative min-h-screen overflow-hidden">
+    <section id="contact" className="w-full animate-page-in px-5 pt-4 pb-16 motion-reduce:animate-none">
+      <div className="mx-auto w-full max-w-md">
+        <header className="mb-6 space-y-1 text-center">
+          <h1 className="text-4xl font-bold tracking-tight text-fg normal-case sm:text-5xl">Say hello.</h1>
+          <p className="text-base text-muted normal-case">Tell me what you have in mind and I&rsquo;ll reply soon.</p>
+        </header>
 
-      <div className="px-5 sm:px-8 lg:px-12 pt-10 lg:pt-16 pb-24 relative z-10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-16 items-stretch">
-            {/* Left — avatar + socials */}
-            <div ref={revealRef} className="c-rise flex flex-col">
-              <div className="flex-1 rounded-2xl border-[5px] border-white/80 p-2 bg-white/5 relative group">
-                <div className="w-full h-full overflow-hidden rounded-xl bg-surface relative">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10 pointer-events-none" />
-                  <Image
-                    src={AVATAR}
-                    alt="Profile"
-                    width={800}
-                    height={800}
-                    draggable={false}
-                    onDragStart={(e) => e.preventDefault()}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
+        {status === 'success' ? (
+          <Thanks name={sender} onAgain={() => setStatus('idle')} />
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className={label} htmlFor="from_name">Name</label>
+                <input id="from_name" name="from_name" type="text" required autoComplete="name" placeholder="Your name" className={`${field} h-12 rounded-full`} />
               </div>
-
-              <div className="c-rise mt-6 flex items-center justify-center gap-6">
-                {socials.map(({ label, href, src }) => (
-                  <Link
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="text-white/60 hover:text-white transition-colors duration-200"
-                  >
-                    <Image src={src} alt={label} width={22} height={22} />
-                  </Link>
-                ))}
-              </div>
-
-              <div className="c-rise mt-5 text-center text-[11px] tracking-[0.25em] uppercase text-white/40" style={{ fontFamily: FONT_MONO }}>
-                Open to opportunities
+              <div className="space-y-1.5">
+                <label className={label} htmlFor="reply_to">Email</label>
+                <input id="reply_to" name="reply_to" type="email" required autoComplete="email" placeholder="you@email.com" className={`${field} h-12 rounded-full`} />
               </div>
             </div>
+            <div className="space-y-1.5">
+              <label className={label} htmlFor="message">Message</label>
+              <textarea id="message" name="message" required rows={3} placeholder="A project, an idea, a role…" className={`${field} resize-none rounded-3xl py-3`} />
+            </div>
 
-            {/* Right — form */}
-            <form ref={formRef} onSubmit={onSubmit} className="c-rise flex flex-col justify-center gap-8">
-              <div>
-                <h2 className="text-3xl md:text-4xl font-semibold leading-[1.1] tracking-tight text-white normal-case">
-                  Let&rsquo;s build something remarkable.
-                </h2>
-                <p className="mt-3 text-white/45 leading-relaxed font-light normal-case max-w-md" style={{ fontFamily: 'var(--font-fredoka), sans-serif' }}>
-                  Open to freelance work, agency collaborations, and full-time roles. Drop a message and I&rsquo;ll get back to you.
-                </p>
-              </div>
+            <Button type="submit" size="md" className="w-full" disabled={status === 'sending'}>
+              {status === 'sending' ? 'Sending…' : 'Send message'}
+            </Button>
+            <p role="status" aria-live="polite" className="text-center text-sm text-red-400 normal-case empty:hidden">
+              {status === 'error' && error}
+            </p>
+          </form>
+        )}
 
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="from_name" className={labelCls} style={{ fontFamily: FONT_MONO }}>
-                    Name
-                  </label>
-                  <input id="from_name" name="from_name" type="text" required placeholder="Your name" className={inputCls} />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="reply_to" className={labelCls} style={{ fontFamily: FONT_MONO }}>
-                    Email
-                  </label>
-                  <input id="reply_to" name="reply_to" type="email" required placeholder="you@email.com" className={inputCls} />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="message" className={labelCls} style={{ fontFamily: FONT_MONO }}>
-                    Message
-                  </label>
-                  <textarea id="message" name="message" required rows={5} placeholder="Tell me about your project…" className={`${inputCls} resize-none`} />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-5 mt-2">
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="inline-flex items-center gap-2 bg-white text-black hover:bg-white/90 rounded-full px-7 py-3 text-[11px] tracking-[0.2em] uppercase font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-                  style={{ fontFamily: FONT_MONO }}
-                >
-                  {status === 'sending' ? 'Sending…' : 'Send Message'}
-                  <span>↗</span>
-                </button>
-
-                {status === 'success' && (
-                  <span className="text-[11px] tracking-[0.15em] uppercase text-green-400" style={{ fontFamily: FONT_MONO }}>
-                    Message sent ✓
-                  </span>
-                )}
-                {status === 'error' && (
-                  <span className="text-[11px] tracking-[0.15em] text-red-400 normal-case" style={{ fontFamily: FONT_MONO }}>
-                    {error}
-                  </span>
-                )}
-              </div>
-            </form>
+        {/* Portrait held between the site's braces instead of sitting in a card. */}
+        <figure className="group mt-6 flex flex-col items-center gap-3">
+          <div className="flex h-32 items-center justify-center gap-1 text-brand">
+            <span aria-hidden="true" className="flex h-full transition-transform duration-500 ease-out group-hover:-translate-x-2 motion-reduce:transition-none">
+              <LeftBrace strokeWidth={2} />
+            </span>
+            <div className="relative size-28 overflow-hidden rounded-full">
+              <Image src={AVATAR} alt="Srikar Chinthala" fill sizes="7rem" draggable={false} className="object-cover" />
+            </div>
+            <span aria-hidden="true" className="flex h-full transition-transform duration-500 ease-out group-hover:translate-x-2 motion-reduce:transition-none">
+              <RightBrace strokeWidth={2} />
+            </span>
           </div>
-        </div>
+          <figcaption className="font-(family-name:--font-mono) text-xs tracking-[0.18em] text-muted uppercase">
+            That&rsquo;s me, reading your message
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { Montserrat, Unica_One, DM_Mono } from "next/font/google";
+import { Space_Grotesk, Unica_One, DM_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/providers/ScrollSmoothProvider";
+import SiteNav from "@/components/site/SiteNav";
+import TransitionProvider from "@/components/site/TransitionProvider";
+import Cursor from "@/components/site/Cursor";
+import ColorPreview from "@/components/site/ColorPreview";
 
-const fredoka = Montserrat({
+const sans = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-fredoka",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-grotesk",
 });
 
 // Condensed display face for the huge hero words (matches reference)
@@ -48,14 +52,6 @@ export const metadata: Metadata = {
       "Explore my projects, skills, and experiments in web development, AI, and open source.",
     url: "https://srikar.dev",
     siteName: "Srikar.dev",
-    images: [
-      {
-        url: "/og-image.png", 
-        width: 1200,
-        height: 630,
-        alt: "Srikar.dev Portfolio Preview",
-      },
-    ],
     locale: "en_IN",
     type: "website",
   },
@@ -72,15 +68,20 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${fredoka.variable} ${display.variable} ${mono.variable} antialiased`}
+        className={`${sans.variable} ${display.variable} ${mono.variable} antialiased`}
       >
         <SmoothScrollProvider>
-          <div id="smooth-wrapper">
-            <div id="smooth-content">
-              {children}
+          <TransitionProvider>
+            <SiteNav />
+            <div id="smooth-wrapper">
+              <div id="smooth-content">
+                {children}
+              </div>
             </div>
-          </div>
+          </TransitionProvider>
         </SmoothScrollProvider>
+        <Cursor />
+        <ColorPreview />
       </body>
     </html>
   );

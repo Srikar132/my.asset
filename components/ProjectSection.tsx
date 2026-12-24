@@ -1,14 +1,14 @@
 'use client';
 
 import { Project } from '@/data/projects';
-import { Flip, gsap } from 'gsap/all';
+import { gsap } from 'gsap/all';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
 import React, { forwardRef, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import Link from 'next/link';
 
-gsap.registerPlugin(ScrollTrigger, Flip);
+gsap.registerPlugin(ScrollTrigger);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Stack math
@@ -74,7 +74,7 @@ function CategoryStrip({ stripRef, category, techStack, className = '' }: Catego
   return (
     <div ref={stripRef} className={`opacity-0 space-y-2 ${className}`}>
       <p
-        className="text-blue-400 text-[10px] font-bold tracking-[0.2em] uppercase"
+        className="text-pop text-[10px] font-bold tracking-[0.2em] uppercase"
         style={{ fontFamily: 'ui-monospace, monospace' }}
       >
         {category ?? 'Web Application'}
@@ -125,7 +125,7 @@ function ProjectLinks({
         className="flex items-center gap-2 group opacity-0"
       >
         <span className="text-white/40 text-lg font-light">(</span>
-        <span className="text-white uppercase tracking-[0.18em] text-xs font-semibold group-hover:text-blue-400 transition-colors duration-300">
+        <span className="text-white uppercase tracking-[0.18em] text-xs font-semibold group-hover:text-pop transition-colors duration-300">
           {primaryLabel}
         </span>
         <span className="text-white/60 text-sm group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 inline-block">
@@ -206,7 +206,7 @@ function AppFrame({ src, title, cardIndex, fromFront, isDesktop, sectionIndex }:
 // WebFrame — one browser-chrome card
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WebFrame({ src, title, cardIndex, fromFront, liveUrl, isDesktop, sectionIndex }: CardProps) {
+function WebFrame({ src, title, cardIndex, fromFront, isDesktop, sectionIndex }: CardProps) {
   return (
     <div
       className={`absolute inset-0 overflow-hidden shadow-2xl ${isDesktop ? 'rounded-2xl' : 'rounded-lg'}`}
@@ -216,17 +216,7 @@ function WebFrame({ src, title, cardIndex, fromFront, liveUrl, isDesktop, sectio
         zIndex: cardIndex + 1,
       }}
     >
-      {/* <div className={`flex items-center gap-1.5 bg-white/95 border-b border-black/10 ${isDesktop ? 'px-3 py-2' : 'px-2 py-1.5'}`}>
-        <div className={`rounded-full bg-red-400/80    ${isDesktop ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
-        <div className={`rounded-full bg-yellow-400/80 ${isDesktop ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
-        <div className={`rounded-full bg-green-400/80  ${isDesktop ? 'w-2.5 h-2.5' : 'w-2 h-2'}`} />
-        <div className={`flex-1 rounded-sm bg-black/8 flex items-center justify-center overflow-hidden ${isDesktop ? 'mx-2 h-4' : 'mx-1 h-3'}`}>
-          <span className={`text-black/30 font-mono tracking-wide truncate px-1 ${isDesktop ? 'text-[8px]' : 'text-[7px]'}`}>
-            {liveUrl ?? 'https://example.com'}
-          </span>
-        </div>
-      </div> */}
-      <div className={`relative w-full bg-white ${isDesktop ? 'h-[calc(100%-28px)]' : 'h-[calc(100%-20px)]'}`}>
+      <div className={`relative w-full bg-white h-full`}>
         <Image
           src={src}
           alt={`${title} screenshot ${cardIndex + 1}`}
@@ -296,53 +286,84 @@ function ImageStack({ stackRef, images, title, liveUrl, type, isDesktop, section
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GSAP cycler
+// The front card slips off toward the bottom-left and fades while the rest step
+// forward, then it re-enters at the back (rises in from below). Transforms only,
+// no Flip state reads, so each step is one cheap timeline. It runs only while the
+// stack is on screen and the tab is visible.
 // ─────────────────────────────────────────────────────────────────────────────
 
-function buildCycler(
-  stackEl: HTMLDivElement,
-  timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>,
-  rafRef: React.MutableRefObject<number | null>,
-  interval: number,
-  initialDelay: number,
-  imageCount: number,
-) {
-  if (imageCount < 2) return;
+function slot(position: number, total: number) {
+  return { y: -position * PEEK_Y, scale: 1 - position * SCALE_DEC, zIndex: total - position };
+}
 
+function buildCycler(stackEl: HTMLDivElement, interval: number, initialDelay: number): () => void {
   const inner = stackEl.firstElementChild as HTMLDivElement | null;
-  if (!inner) return;
+  if (!inner) return () => {};
 
-  const cycle = () => {
-    const cards = Array.from(inner.children) as HTMLElement[];
-    if (cards.length < 2) return;
+  // order[0] is the front card; DOM order is left alone.
+  const order = Array.from(inner.children) as HTMLElement[];
+  const total = order.length;
+  if (total < 2) return () => {};
 
-    const state = Flip.getState(cards);
+  order.forEach((card, p) =>
+    gsap.set(card, { ...slot(p, total), transformOrigin: 'bottom center', force3D: true }),
+  );
 
-    inner.insertBefore(cards[cards.length - 1], cards[0]);
+  let call: gsap.core.Tween | null = null;
+  let tl: gsap.core.Timeline | null = null;
+  let running = false;
 
-    const updated = Array.from(inner.children) as HTMLElement[];
-    updated.forEach((card, i) => {
-      const fromFront = updated.length - 1 - i;
-      card.style.zIndex = String(i + 1);
-      card.style.transform = stackTransform(fromFront);
-      card.style.transformOrigin = 'bottom center';
+  const step = () => {
+    const front = order.shift()!;
+    order.push(front);
+
+    tl = gsap.timeline({ onComplete: schedule });
+    // Front card leaves.
+    tl.to(front, { xPercent: -8, yPercent: 6, opacity: 0, transformOrigin: 'bottom left', duration: 0.3, ease: 'expo.out' }, 0);
+    // Everyone else steps forward one slot.
+    order.slice(0, -1).forEach((card, p) => {
+      tl!.to(card, { ...slot(p, total), duration: 0.6, ease: 'sine.inOut' }, 0);
     });
-
-    Flip.from(state, {
-      duration: 0.7,
-      ease: 'power3.inOut',
-      stagger: 0.06,
-      onStart() {
-        const newFront = updated[updated.length - 1];
-        gsap.fromTo(newFront, { scale: 0.9 }, { scale: 1, duration: 0.5, ease: 'back.out(1.4)' });
-      },
-    });
-
-    timerRef.current = setTimeout(() => {
-      rafRef.current = requestAnimationFrame(cycle);
-    }, interval);
+    // Leaving card re-enters at the back.
+    tl.set(front, { ...slot(total - 1, total), xPercent: 0, yPercent: 0, transformOrigin: 'bottom center' }, 0.3);
+    tl.fromTo(front, { yPercent: 20, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'expo.out' }, 0.3);
   };
 
-  timerRef.current = setTimeout(cycle, initialDelay);
+  const schedule = () => {
+    call?.kill();
+    if (running) call = gsap.delayedCall(interval / 1000, step);
+  };
+
+  const start = () => {
+    if (running) return;
+    running = true;
+    call?.kill();
+    call = gsap.delayedCall(initialDelay / 1000, step);
+  };
+  const stop = () => {
+    running = false;
+    call?.kill();
+  };
+
+  let inView = false;
+  const sync = () => (inView && !document.hidden ? start() : stop());
+  const st = ScrollTrigger.create({
+    trigger: stackEl,
+    start: 'top bottom',
+    end: 'bottom top',
+    onToggle: (self) => {
+      inView = self.isActive;
+      sync();
+    },
+  });
+  document.addEventListener('visibilitychange', sync);
+
+  return () => {
+    stop();
+    tl?.kill();
+    st.kill();
+    document.removeEventListener('visibilitychange', sync);
+  };
 }
 
 
@@ -352,21 +373,16 @@ function buildCycler(
 
 const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
   ({ project, style, index }, ref) => {
-    const { title, description, images, urls, category, techStack, achievement } = project;
+    const { title, description, images, urls, category, techStack } = project;
 
     const containerRef = useRef<HTMLDivElement>(null);
     const imageStackRef = useRef<HTMLDivElement>(null);
     const mobileImageStackRef = useRef<HTMLDivElement>(null);
-    const achievementRef = useRef<HTMLParagraphElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const linksRef = useRef<HTMLDivElement>(null);
     const descRef = useRef<HTMLParagraphElement>(null);
     const categoryRef = useRef<HTMLDivElement>(null);
     const mobileCategoryRef = useRef<HTMLDivElement>(null);
-    const loopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const mobileLoopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const loopRafRef = useRef<number | null>(null);
-    const mobileLoopRafRef = useRef<number | null>(null);
 
     useGSAP(() => {
       const section = containerRef.current;
@@ -374,14 +390,8 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
       const mobileStack = mobileImageStackRef.current;
       if (!section) return;
 
-      const clearLoops = () => {
-        if (loopTimerRef.current) { clearTimeout(loopTimerRef.current); loopTimerRef.current = null; }
-        if (mobileLoopTimerRef.current) { clearTimeout(mobileLoopTimerRef.current); mobileLoopTimerRef.current = null; }
-        if (loopRafRef.current) { cancelAnimationFrame(loopRafRef.current); loopRafRef.current = null; }
-        if (mobileLoopRafRef.current) { cancelAnimationFrame(mobileLoopRafRef.current); mobileLoopRafRef.current = null; }
-      };
-
       const mm = gsap.matchMedia();
+      const cleanups: Array<() => void> = [];
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const catEls = [categoryRef.current, mobileCategoryRef.current].filter(Boolean);
@@ -389,7 +399,6 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
           .fromTo(catEls, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' })
           .fromTo(titleRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.2')
           .fromTo(descRef.current, { opacity: 0, y: 20 }, { opacity: 0.6, y: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3')
-          .fromTo(achievementRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.2')
           .fromTo(linksRef.current?.querySelectorAll('a') ?? [],
             { opacity: 0, y: 10 },
             { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.1 },
@@ -401,7 +410,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
             opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
             scrollTrigger: { trigger: section, start: 'top 75%', once: true },
           });
-          buildCycler(stack, loopTimerRef, loopRafRef, 3000, 2200, (images ?? []).length);
+          cleanups.push(buildCycler(stack, 3000, 2200));
         }
 
         if (mobileStack) {
@@ -409,20 +418,17 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
             opacity: 1, y: 0, duration: 0.85, ease: 'power3.out',
             scrollTrigger: { trigger: section, start: 'top 78%', once: true },
           });
-          buildCycler(mobileStack, mobileLoopTimerRef, mobileLoopRafRef, 4000, 2500, (images ?? []).length);
+          cleanups.push(buildCycler(mobileStack, 4000, 2500));
         }
       });
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.set([categoryRef.current, mobileCategoryRef.current, titleRef.current, descRef.current, achievementRef.current, linksRef.current?.querySelectorAll('a') ?? []], { opacity: 1, y: 0, x: 0 });
+        gsap.set([categoryRef.current, mobileCategoryRef.current, titleRef.current, descRef.current, linksRef.current?.querySelectorAll('a') ?? []], { opacity: 1, y: 0, x: 0 });
         gsap.set(stack, { opacity: 1, y: 0 });
         gsap.set(mobileStack, { opacity: 1, y: 0 });
-
-        if (stack) buildCycler(stack, loopTimerRef, loopRafRef, 3000, 2200, (images ?? []).length);
-        if (mobileStack) buildCycler(mobileStack, mobileLoopTimerRef, mobileLoopRafRef, 4000, 2500, (images ?? []).length);
       });
 
-      return () => { mm.revert(); clearLoops(); };
+      return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
     }, { scope: containerRef });
 
     return (
@@ -440,7 +446,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
         <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] px-4 py-6 sm:px-6 sm:py-10 lg:px-12 lg:py-16">
 
           {/* LEFT: content column */}
-            <div className="flex flex-col gap-6 sm:gap-8">
+            <div className="flex flex-col gap-6 sm:gap-8 lg:justify-end">
 
               <CategoryStrip
                 stripRef={mobileCategoryRef}
@@ -451,10 +457,6 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
 
               {/* Title, description, links */}
               <div className="space-y-3 sm:space-y-5">
-                <p
-                  ref={achievementRef}
-                  className="text-white text-xs sm:text-sm leading-relaxed max-w-[340px] opacity-0"
-                >{achievement}</p>
                 <h2
                   ref={titleRef}
                   className="text-[clamp(2rem,6vw,5rem)] font-black leading-none tracking-tight text-white opacity-0"

@@ -2,8 +2,9 @@ interface LeftBraceProps {
   pathRef?: React.Ref<SVGPathElement>;
   visibility?: string;
   color?: string;
+  strokeWidth?: number;
 }
-function LeftBrace({ pathRef, visibility, color }: LeftBraceProps) {
+function LeftBrace({ pathRef, visibility, color, strokeWidth = 2 }: LeftBraceProps) {
   return (
     <svg className="h-full w-auto" color={color} style={{ visibility: visibility as React.CSSProperties['visibility'] }} viewBox="0 0 50 100" fill="none">
 
@@ -17,7 +18,7 @@ function LeftBrace({ pathRef, visibility, color }: LeftBraceProps) {
            C 22 65, 22 80, 22 85
            C 25 90, 30 90, 40 90"
         stroke="currentColor"
-        strokeWidth={2}
+        strokeWidth={strokeWidth}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"

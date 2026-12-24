@@ -5,6 +5,8 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { playOnReach } from '@/lib/playOnReach';
+
 gsap.registerPlugin(ScrollTrigger);
 
 const ABOUT_TEXT =
@@ -24,17 +26,13 @@ export default function AboutMe() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.set(words, { yPercent: 110 });
 
-        gsap.to(words, {
+        const reveal = gsap.to(words, {
           yPercent: 0,
           duration: 1,
           ease: 'power4.out',
           stagger: 0.015,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 75%',
-            once: true,
-          },
         });
+        if (sectionRef.current) playOnReach(reveal, sectionRef.current, 'top 75%');
       });
 
       // Users who prefer less motion get the text immediately, no animation.

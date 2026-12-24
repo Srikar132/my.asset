@@ -23,12 +23,44 @@
   --font-family-mono: var(--font-mono), ui-monospace, monospace;
 }
 
+/* New design system (preview at /design). Existing pages do not use these yet. */
+@theme {
+  --color-page: #0e0e10;
+  --color-card: #17171a;
+  --color-fg: #ffffff;
+  --color-muted: #a3a3a8;
+  --color-brand: #7cb7ff;
+  --color-on-brand: #0e0e10;
+  --color-flair: #7cb7ff;
+  --color-on-flair: #0e0e10;
+  --color-pop: #7cb7ff;
+  --color-panel: #f5f5f3;
+  --color-on-panel: #0e0e10;
+
+  --animate-scroll-hint: scroll-hint 1.6s ease-in-out infinite;
+  @keyframes scroll-hint {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(200%); }
+  }
+
+  --animate-page-in: page-in 0.5s ease-out both;
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+
+  --animate-marquee: marquee 28s linear infinite;
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+}
+
 :root {
   --hero-bg: #09090f;
   --neon-yellow: #f5f500;
 }
 
 body {
+  --font-fredoka: var(--font-grotesk);
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-fredoka), system-ui, -apple-system, sans-serif;
@@ -39,23 +71,32 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Slim scrollbar: page-colored track, muted pill thumb, sky accent on hover. */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--surface);
+  background: #0e0e10;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--gray-600);
-  border-radius: 5px;
+  background: #2c2c31;
+  border-radius: 999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
-  box-shadow: var(--glow-purple);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-brand);
+}
+
+/* Firefox has no ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2c2c31 #0e0e10;
+  }
 }
 
 @layer utilities {
@@ -77,10 +118,29 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
+/* Keep the scrollbar track while Lenis is stopped (transitions, intro) so the layout never jumps.
+   Lenis still blocks wheel/touch input while stopped. */
 .lenis.lenis-stopped {
-  overflow: hidden;
+  overflow-y: scroll;
 }
 
 .lenis.lenis-smooth iframe {
   pointer-events: none;
+}
+
+
+/* Custom arrow (components/site/Cursor.tsx) replaces the native pointer while it is on screen. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+/* Highlighted text follows the site accent. */
+::selection {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }

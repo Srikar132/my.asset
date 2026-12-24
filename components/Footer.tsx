@@ -5,143 +5,153 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUp } from 'lucide-react';
 import { useLenis } from '@/providers/ScrollSmoothProvider';
+import { focusRing } from '@/components/ds/styles';
 
-gsap.registerPlugin(ScrollTrigger);
+import { playOnReach } from '@/lib/playOnReach';
 
-const FONT_MONO = 'var(--font-mono), ui-monospace, monospace';
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const EMAIL = 'srikarchinthala25@gmail.com';
+export const EMAIL = 'srikarchinthala25@gmail.com';
+
+const SOCIALS = [
+  { label: 'GitHub', href: 'https://github.com/Srikar132' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/srikar-chinthala-b99a5a2a2/' },
+  { label: 'LeetCode', href: 'https://leetcode.com/u/srikar132/' },
+];
+
+const PAGES = [
+  { label: 'Work', href: '/#work' },
+  { label: 'All works', href: '/works' },
+  { label: 'Contact', href: '/contact' },
+];
+
+const linkClass = `inline-flex min-h-8 items-center text-muted transition-colors hover:text-fg ${focusRing}`;
 
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
-  const dividerRef = useRef<HTMLDivElement>(null);
-  const metaRef = useRef<HTMLDivElement>(null);
-  const nameInnerRef = useRef<HTMLHeadingElement>(null);
-
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const nameWrapRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const [time, setTime] = useState('--:--:--');
 
   // Live IST clock
   useEffect(() => {
     const tick = () =>
-      setTime(
-        new Date().toLocaleTimeString('en-GB', {
-          timeZone: 'Asia/Kolkata',
-          hour12: false,
-        })
-      );
+      setTime(new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false }));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
 
+  // Scale the name so it spans the footer's full width at any window size,
+  // and crop the wrapper to the top 70% of the text.
+  useEffect(() => {
+    const wrap = nameWrapRef.current;
+    const name = nameRef.current;
+    if (!wrap || !name) return;
+
+    const fit = () => {
+      const available = wrap.clientWidth - parseFloat(getComputedStyle(wrap).paddingLeft) - parseFloat(getComputedStyle(wrap).paddingRight);
+      name.style.fontSize = '100px';
+      const natural = name.scrollWidth;
+      if (!natural || available <= 0) return;
+      const size = (100 * available) / natural;
+      name.style.fontSize = `${size}px`;
+      wrap.style.height = `${size * 0.9 * 0.7}px`;
+    };
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(wrap);
+    void document.fonts.ready.then(fit);
+    return () => observer.disconnect();
+  }, []);
+
   useGSAP(
     () => {
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: footerRef.current, start: 'top 80%', once: true },
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const reveal = gsap.fromTo(nameRef.current, { yPercent: 105 }, { yPercent: 0, duration: 1.1, ease: 'expo.out' });
+        if (footerRef.current) playOnReach(reveal, footerRef.current, 'top 85%');
       });
-
-      tl.fromTo(dividerRef.current, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power3.inOut' }, '-=0.2')
-        .from(
-          metaRef.current?.querySelectorAll('.meta-col') ?? [],
-          { y: 16, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' },
-          '-=0.4'
-        )
-        .fromTo(
-          nameInnerRef.current,
-          { yPercent: 110 },
-          { yPercent: 0, duration: 1.1, ease: 'expo.out' },
-          '-=0.3'
-        );
+      return () => mm.revert();
     },
-    { scope: footerRef }
+    { scope: footerRef },
   );
 
   const backToTop = () => {
-    if (lenis) lenis.scrollTo(0, { duration: 1.6 });
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (lenis) lenis.scrollTo(0, { duration: 1.4, immediate: reduce });
+    else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
 
-  const metaLink =
-    'text-white/50 hover:text-white transition-colors duration-200';
-
   return (
-    <footer
-      ref={footerRef}
-      className="relative w-full overflow-hidden bg-background border-t border-white/5"
-    >
-      <div className="px-4 sm:px-8 lg:px-12">
-        {/* ── Divider ── */}
-        <div
-          ref={dividerRef}
-          className="mt-24 sm:mt-32 h-px w-full bg-white/15"
-          style={{ transformOrigin: 'left center' }}
-        />
+    <footer ref={footerRef} className="relative w-full overflow-hidden border-t border-fg/10">
+      <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-2 gap-10 text-sm md:grid-cols-4">
+          <div className="col-span-2 space-y-3 md:col-span-1">
+            <p className="text-lg font-bold text-fg normal-case">
+              srikar<span className="text-pop">.dev</span>
+            </p>
+            <p className="max-w-60 leading-relaxed text-muted normal-case">
+              Full-stack developer who sweats the interface.
+            </p>
+          </div>
 
-        {/* ── Meta row ── */}
-        <div
-          ref={metaRef}
-          className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-8 text-[11px] tracking-[0.15em] text-white/50"
-          style={{ fontFamily: FONT_MONO }}
-        >
-          {/* col 1 — contact */}
-          <div className="meta-col flex flex-col gap-2 items-start">
-            <Link href={`mailto:${EMAIL}`} className={`${metaLink} uppercase`}>
+          <div className="flex flex-col items-start">
+            <p className="mb-2 font-(family-name:--font-mono) text-xs tracking-[0.18em] text-muted uppercase">Pages</p>
+            {PAGES.map(({ label, href }) => (
+              <Link key={label} href={href} className={linkClass}>
+                {label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex flex-col items-start">
+            <p className="mb-2 font-(family-name:--font-mono) text-xs tracking-[0.18em] text-muted uppercase">Elsewhere</p>
+            {SOCIALS.map(({ label, href }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                {label} ↗
+              </a>
+            ))}
+          </div>
+
+          <div className="flex flex-col items-start">
+            <p className="mb-2 font-(family-name:--font-mono) text-xs tracking-[0.18em] text-muted uppercase">Say hello</p>
+            <a href={`mailto:${EMAIL}`} className={`${linkClass} break-all normal-case`}>
               {EMAIL}
-            </Link>
-            <Link
-              href="https://github.com/Srikar132"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={metaLink}
-            >
-              GITHUB
-            </Link>
-            <Link
-              href="https://www.linkedin.com/in/srikar-chinthala-b99a5a2a2/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={metaLink}
-            >
-              LINKEDIN
-            </Link>
-            <Link
-              href="https://leetcode.com/u/srikar132/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={metaLink}
-            >
-              LEETCODE
-            </Link>
-          </div>
-
-          {/* col 2 — utilities */}
-          <div className="meta-col flex flex-col gap-2 items-start">
-            <span className="tabular-nums">IST — {time}</span>
-            <button onClick={backToTop} className={`${metaLink} text-left`}>
-              BACK TO TOP
-            </button>
-          </div>
-
-          {/* col 3 — credit */}
-          <div className="meta-col flex sm:justify-end items-start">
-            <span>
-              DESIGNED BY <span className="text-white/80">SRIKAR</span>
+            </a>
+            <span className="mt-2 font-(family-name:--font-mono) text-xs tracking-[0.12em] text-muted tabular-nums">
+              IST {time}
             </span>
           </div>
         </div>
 
-        {/* ── Giant name — full-bleed (breaks out of the px container) ── */}
-        <div className="mt-16 sm:mt-24 overflow-hidden -mx-4 sm:-mx-8 lg:-mx-12">
-          <h2
-            ref={nameInnerRef}
-            className="text-white/90 leading-none tracking-[-0.02em] normal-case whitespace-nowrap text-center font-bold text-[14.5vw]"
-            style={{ fontFamily: 'var(--font-fredoka), sans-serif', willChange: 'transform' }}
+        <div className="mt-12 flex items-center justify-between gap-4 border-t border-fg/10 py-5 text-xs text-muted">
+          <span className="font-(family-name:--font-mono) tracking-[0.12em] uppercase">
+            © {new Date().getFullYear()} Srikar Chinthala
+          </span>
+          <button
+            type="button"
+            onClick={backToTop}
+            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-fg/25 px-4 font-semibold text-fg transition-colors hover:border-brand hover:text-pop ${focusRing}`}
           >
-            SRIKAR DEV
-          </h2>
+            Back to top <ArrowUp aria-hidden="true" className="size-4" />
+          </button>
         </div>
+      </div>
+
+      {/* Giant name: faded, all caps, and only the top 70% shows, as if rising from the page bottom. */}
+      <div ref={nameWrapRef} className="overflow-hidden px-4 sm:px-8 lg:px-12">
+        <h2
+          ref={nameRef}
+          aria-hidden="true"
+          className="w-max text-[13vw] leading-[0.9] font-bold tracking-[-0.02em] whitespace-nowrap text-fg/10 uppercase will-change-transform"
+        >
+          Srikar Dev
+        </h2>
       </div>
     </footer>
   );

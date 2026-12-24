@@ -1,7 +1,9 @@
 import AboutMe from "@/components/AboutMe";
 import Footer from "@/components/Footer";
-import FooterTagline from "@/components/FooterTagline";
 import HeroSection from "@/components/HeroSection";
+import HomeContact from "@/components/HomeContact";
+import HomeResume from "@/components/HomeResume";
+import HomeStrengths from "@/components/HomeStrengths";
 import MyCapabilities from "@/components/MyCapabilities";
 import Projects from "@/components/Projects";
 
@@ -12,8 +14,10 @@ export default function Page() {
       <HeroSection />
       <Projects />
       <AboutMe />
+      <HomeStrengths />
       <MyCapabilities />
-      <FooterTagline />
+      <HomeResume />
+      <HomeContact />
       <Footer />
     </main>
   );

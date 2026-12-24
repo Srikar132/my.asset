@@ -6,13 +6,6 @@ import { useGSAP } from '@gsap/react';
 import { CapabilityItem, EmojiItem, TABS, TagItem } from '@/data/capabilities';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/all';
-import LeftBrace from './LeftBrace';
-import Button from './Button';
-
-interface BodyLabel {
-  el: HTMLDivElement;
-  body: Matter.Body;
-}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,19 +40,23 @@ const MyCapabilities = () => {
       velocityIterations: 4,
     });
     engineRef.current = engine;
+    const domMap = domMapRef.current;
 
 
 
     // Static walls
-    const floor = Matter.Bodies.rectangle(W / 2, H + WALL / 2, W + 200, WALL, {
+    const makeFloor = () => Matter.Bodies.rectangle(W / 2, H + WALL / 2, W + 200, WALL, {
       isStatic: true, friction: 1, label: 'floor',
     });
-    const wallL = Matter.Bodies.rectangle(-WALL / 2, H / 2, WALL, H * 3, {
+    const makeWallL = () => Matter.Bodies.rectangle(-WALL / 2, H / 2, WALL, H * 3, {
       isStatic: true, label: 'wall-left',
     });
-    const wallR = Matter.Bodies.rectangle(W + WALL / 2, H / 2, WALL, H * 3, {
+    const makeWallR = () => Matter.Bodies.rectangle(W + WALL / 2, H / 2, WALL, H * 3, {
       isStatic: true, label: 'wall-right',
     });
+    let floor = makeFloor();
+    let wallL = makeWallL();
+    let wallR = makeWallR();
     Matter.Composite.add(engine.world, [floor, wallL, wallR]);
 
 
@@ -92,18 +89,22 @@ const MyCapabilities = () => {
       if (!stg || !eng) return;
 
       const stgW = stg.offsetWidth;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       items.forEach((item, i) => {
-        const timer = setTimeout(() => {
+        const add = () => {
           if (!engineRef.current) return;
 
           if (item.kind === 'tag') {
             const tag = item.data as TagItem;
-            const pW = Math.max(130, tag.label.length * 11.5 + 52);
-            const pH = 52;
+            // Pills scale with the stage: smaller on phones, bigger on desktop where there is room.
+            const s = stgW < 640 ? 0.8 : stgW < 1024 ? 1.1 : stgW < 1440 ? 1.5 : 1.75;
+            const pW = Math.min(stgW - 24, Math.max(110 * s, (tag.label.length * 11.5 + 52) * s));
+            const pH = 52 * s;
+            const fontPx = 15 * s;
 
             const body = Matter.Bodies.rectangle(
-              120 + Math.random() * (stgW - 240),
+              pW / 2 + 8 + Math.random() * Math.max(1, stgW - pW - 16),
               -50 - Math.random() * 100,
               pW, pH,
               {
@@ -132,7 +133,7 @@ const MyCapabilities = () => {
               color:${tag.textColor ?? '#fff'};
               display:flex; align-items:center; justify-content:center;
               font-family:inherit;
-              font-size:15px; font-weight:500;
+              font-size:${fontPx}px; font-weight:600; text-transform:none; letter-spacing:-0.01em;
               white-space:nowrap;
               pointer-events:none; user-select:none;
               will-change:transform;
@@ -189,10 +190,16 @@ const MyCapabilities = () => {
             domMapRef.current.set(body.id, { el, hw: r, hh: r });
             Matter.Composite.add(eng.world, body);
           }
-        }, i * 110);
+        };
 
-        spawnTimers.current.push(timer);
+        if (reduce) add();
+        else spawnTimers.current.push(setTimeout(add, i * 110));
       });
+
+      // Reduced motion: run the fall ahead of time so pills appear already at rest.
+      if (reduce) {
+        for (let step = 0; step < 400; step++) Matter.Engine.update(eng, 16);
+      }
     };
 
 
@@ -200,7 +207,6 @@ const MyCapabilities = () => {
       const eng = engineRef.current;
       if (!eng) { onDone(); return; }
 
-      const domMap = domMapRef.current;
       if (domMap.size === 0) { onDone(); return; }
 
       // Clear pending spawn timers first
@@ -211,12 +217,13 @@ const MyCapabilities = () => {
       const elements: HTMLDivElement[] = [];
       domMap.forEach(({ el }) => elements.push(el));
 
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       gsap.to(elements, {
-        y: '+=120',
+        y: reduce ? '+=0' : '+=120',
         opacity: 0,
-        duration: 0.35,
+        duration: reduce ? 0 : 0.35,
         ease: 'power2.in',
-        stagger: { amount: 0.15, from: 'random' },
+        stagger: { amount: reduce ? 0 : 0.15, from: 'random' },
         onComplete: () => {
           // Remove DOM elements
           elements.forEach(el => el.remove());
@@ -287,6 +294,7 @@ const MyCapabilities = () => {
     stage.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
 
     const observer = new IntersectionObserver(
@@ -299,9 +307,22 @@ const MyCapabilities = () => {
     const onResize = () => {
       W = stage.offsetWidth;
       H = stage.offsetHeight;
-      Matter.Body.setPosition(floor, { x: W / 2, y: H + WALL / 2 });
-      Matter.Body.setPosition(wallR, { x: W + WALL / 2, y: H / 2 });
-      Matter.Body.setPosition(wallL, { x: -WALL / 2, y: H / 2 });
+      // Rebuild the walls for the new size (setPosition alone leaves the old width/height).
+      Matter.Composite.remove(engine.world, [floor, wallL, wallR]);
+      floor = makeFloor();
+      wallL = makeWallL();
+      wallR = makeWallR();
+      Matter.Composite.add(engine.world, [floor, wallL, wallR]);
+      // Pull anything that ended up outside back into the stage.
+      for (const body of Matter.Composite.allBodies(engine.world)) {
+        if (body.isStatic) continue;
+        const entry = domMapRef.current.get(body.id);
+        const hw = entry?.hw ?? 30;
+        const hh = entry?.hh ?? 30;
+        const x = Math.min(Math.max(body.position.x, hw), Math.max(hw, W - hw));
+        const y = Math.min(body.position.y, H - hh);
+        if (x !== body.position.x || y !== body.position.y) Matter.Body.setPosition(body, { x, y });
+      }
     };
     window.addEventListener('resize', onResize);
 
@@ -312,9 +333,10 @@ const MyCapabilities = () => {
       stage.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
-      domMapRef.current.forEach(({ el }) => el.remove());
-      domMapRef.current.clear();
+      domMap.forEach(({ el }) => el.remove());
+      domMap.clear();
       Matter.Composite.clear(engine.world, false);
       Matter.Engine.clear(engine);
     };
@@ -324,15 +346,29 @@ const MyCapabilities = () => {
   useGSAP(() => {
     if (!containerRef.current) return;
 
+    // Drop the pills when the board is actually on screen. If a page transition is covering
+    // the screen (nav link / back button), wait for it to finish so the fall is visible.
+    let waiting = false;
+    const spawnWhenVisible = () => {
+      if (hasSpawned.current || waiting) return;
+      if (document.documentElement.dataset.transitioning === 'true') {
+        waiting = true;
+        window.addEventListener('transition:done', () => {
+          waiting = false;
+          window.setTimeout(spawnWhenVisible, 250);
+        }, { once: true });
+        return;
+      }
+      hasSpawned.current = true;
+      spawnFnRef.current?.(TABS[0].data);
+    };
+
     ScrollTrigger.create({
       trigger: containerRef.current,
-      once: true,
-      start: "top 80%",
-      onEnter: () => {
-        if (hasSpawned.current) return;
-        hasSpawned.current = true;
-        spawnFnRef.current?.(TABS[0].data);
-      }
+      start: "top 65%",
+      end: "bottom 15%",
+      onToggle: (self) => self.isActive && spawnWhenVisible(),
+      onRefresh: (self) => self.isActive && spawnWhenVisible(),
     });
 
 
@@ -359,51 +395,48 @@ const MyCapabilities = () => {
     <section
       id='skills'
       ref={containerRef}
-      className="my-capabilities common-padding h-screen relative w-full"
+      className="my-capabilities common-padding relative h-svh min-h-[34rem] w-full"
     >
-      <div className="h-full relative w-full bg-white rounded-3xl overflow-hidden flex flex-col">
+      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[28px] bg-panel text-on-panel">
 
-        {/* ── Tab navigation ── */}
-        <nav className="z-10 bg-transparent absolute top-0 left-0 right-0 flex group items-center justify-center gap-2 sm:gap-6 pt-4 sm:pt-7 pb-2 shrink-0 flex-wrap px-2">
-          {TABS.map((tab, i) => (
-            <Button
-              key={tab.label}
-              className={`
-                  font-mono text-[9px] sm:text-[11px] uppercase tracking-widest sm:tracking-[0.14em]
-                  transition-all duration-200 outline-none h-6 sm:h-7
-                  ${i === activeTab
-                  ? 'rounded-full px-3 sm:px-4 py-1 text-neutral-900 font-bold text-[10px] sm:text-[11px]'
-                  : 'text-neutral-400 hover:text-neutral-700 px-3 sm:px-4 py-1 text-[9px] sm:text-[11px]'
-                }
-                `}
-              svgColor={i === activeTab ? '#000' : '#888'}
-              onClick={() => handleTabChange(i)}
-            >
-              {i === activeTab ? `${tab.label}` : tab.label}
-            </Button>
-          ))}
-        </nav>
+        {/* ── Heading + tabs ── */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-start gap-4 p-5 sm:gap-5 sm:p-10 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-2">
+            <p className="font-(family-name:--font-mono) text-xs tracking-[0.18em] text-on-panel/60 uppercase">Skills</p>
+            <h2 className="text-2xl font-bold tracking-tight normal-case sm:text-5xl">What I work with.</h2>
+          </div>
 
-        {/* ── Explore CTA ── */}
-        {/* <div className="relative z-10 flex justify-center pb-1 shrink-0">
-          <button className="
-            bg-[#e63f5e] text-white text-[13px] font-medium
-            px-5 py-1.5 rounded-full border-none
-            hover:bg-[#cf2d4c] active:scale-95
-            transition-all duration-150 cursor-pointer
-          ">
-            Click to explore more..
-          </button>
-        </div> */}
+          <div role="tablist" aria-label="Skill categories" className="pointer-events-auto flex flex-wrap gap-2">
+            {TABS.map((tab, i) => (
+              <button
+                key={tab.label}
+                type="button"
+                role="tab"
+                aria-selected={i === activeTab}
+                onClick={() => handleTabChange(i)}
+                className={`h-11 cursor-pointer rounded-full border px-4 text-sm sm:px-5 font-semibold normal-case transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-on-panel ${
+                  i === activeTab
+                    ? 'border-on-panel bg-on-panel text-panel'
+                    : 'border-on-panel/25 text-on-panel hover:border-on-panel/60'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* ── Physics stage ──
               Matter body <div>s are appended here.
               position:relative is required for absolute children. ── */}
         <div
           ref={stageRef}
-          className="relative flex-1 w-full overflow-hidden"
+          className="absolute inset-0 touch-pan-y overflow-hidden"
         />
 
+        <p className="pointer-events-none absolute bottom-5 left-6 font-(family-name:--font-mono) text-[11px] tracking-[0.18em] text-on-panel/50 uppercase sm:left-10">
+          Drag them around
+        </p>
       </div>
     </section>
   )
