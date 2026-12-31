@@ -16,7 +16,7 @@ const components: Components = {
   h3: ({ children }) => <h3 className="pt-4 text-xl font-semibold text-fg">{children}</h3>,
   p: ({ children }) => <p className="text-lg leading-8 text-pretty text-fg/85">{children}</p>,
   a: ({ children, href }) => (
-    <a href={href} className="font-medium text-fg underline decoration-pop decoration-2 underline-offset-4 hover:decoration-fg">
+    <a href={href} className="font-medium text-fg underline decoration-pop decoration-2 underline-offset-4 hover:decoration-4">
       {children}
     </a>
   ),

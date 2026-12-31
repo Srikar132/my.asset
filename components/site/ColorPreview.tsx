@@ -22,12 +22,12 @@ function textOn(color: string) {
 }
 
 /**
- * Try another accent color without editing code: `?q=ff7a59` (or a name like `?q=orange`).
- * Lasts until the tab closes; `?q=reset` goes back to the default.
+ * Try another accent color without editing code: `?color=ff7a59` (or a name like `?color=orange`).
+ * Lasts until the tab closes; `?color=reset` goes back to the default.
  */
 export default function ColorPreview() {
   useEffect(() => {
-    let value = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
+    let value = new URLSearchParams(window.location.search).get("color")?.trim() ?? "";
     // A literal "#" would start the URL fragment, so bare hex is accepted.
     if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) value = `#${value}`;
 

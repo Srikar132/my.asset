@@ -125,7 +125,7 @@ function ProjectLinks({
         className="flex items-center gap-2 group opacity-0"
       >
         <span className="text-white/40 text-lg font-light">(</span>
-        <span className="text-white uppercase tracking-[0.18em] text-xs font-semibold group-hover:text-pop transition-colors duration-300">
+        <span className="text-white uppercase tracking-[0.18em] text-xs font-semibold underline decoration-transparent underline-offset-4 group-hover:decoration-brand transition-colors duration-300">
           {primaryLabel}
         </span>
         <span className="text-white/60 text-sm group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 inline-block">

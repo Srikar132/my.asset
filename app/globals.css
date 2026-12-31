@@ -29,11 +29,11 @@
   --color-card: #17171a;
   --color-fg: #ffffff;
   --color-muted: #a3a3a8;
-  --color-brand: #7cb7ff;
+  --color-brand: #ffffff;
   --color-on-brand: #0e0e10;
-  --color-flair: #7cb7ff;
+  --color-flair: #ffffff;
   --color-on-flair: #0e0e10;
-  --color-pop: #7cb7ff;
+  --color-pop: #ffffff;
   --color-panel: #f5f5f3;
   --color-on-panel: #0e0e10;
 
@@ -71,7 +71,7 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Slim scrollbar: page-colored track, muted pill thumb, sky accent on hover. */
+/* Slim scrollbar: page-colored track, muted pill thumb, accent on hover. */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

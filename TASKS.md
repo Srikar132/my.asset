@@ -16,7 +16,7 @@ The site should show three things:
 |---|---|
 | Base | Neutral near-black `#0E0E10` |
 | Light panels | Neutral paper `#F5F5F3` |
-| Accent | **Chosen: Sky `#7CB7FF`** for buttons, highlights and links. Cream `#EBE2CC` replaces white for text and light panels |
+| Accent | **Chosen: White `#FFFFFF`** for buttons, highlights and links. Cream `#EBE2CC` replaces white for text and light panels |
 | Buttons | Full pill with GSAP cursor-following flair on hover |
 | Cards | Large radius (28px), thin borders, circular arrow button |
 | Type | **Chosen: Space Grotesk** for headings and body. DM Mono for small labels |

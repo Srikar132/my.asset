@@ -136,7 +136,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={backToTop}
-            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-fg/25 px-4 font-semibold text-fg transition-colors hover:border-brand hover:text-pop ${focusRing}`}
+            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-fg/25 px-4 font-semibold text-fg transition-colors underline-offset-4 hover:border-brand hover:underline ${focusRing}`}
           >
             Back to top <ArrowUp aria-hidden="true" className="size-4" />
           </button>
@@ -144,7 +144,7 @@ export default function Footer() {
       </div>
 
       {/* Giant name: faded, all caps, and only the top 70% shows, as if rising from the page bottom. */}
-      <div ref={nameWrapRef} className="overflow-hidden px-4 sm:px-8 lg:px-12">
+      <div ref={nameWrapRef} className="overflow-hidden px-4 select-none sm:px-8 lg:px-12">
         <h2
           ref={nameRef}
           aria-hidden="true"
