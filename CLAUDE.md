@@ -119,7 +119,7 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 ### Home components
 | File | Role |
 |------|------|
-| `HeroSection.tsx` | Original intro animation: loading box, DrawSVG braces, "Rendering.." to "Hello!", description lines. Box scales to 1.2 and moves up 90px; braces `strokeWidth={3}`. Fires `intro:start` / `intro:done`, restarts Lenis at the end. Scroll hint at bottom center hides after 40px of scroll. Uses `h-svh`. |
+| `HeroSection.tsx` | Original intro animation: loading box, DrawSVG braces, "Rendering.." to "Hello!", description lines. Box scales to 1 and moves up 75px; braces `strokeWidth={3}`. Fires `intro:start` / `intro:done`, restarts Lenis at the end. Scroll hint at bottom center hides after 40px of scroll. Uses `h-svh`. |
 | `Projects.tsx` + `ProjectSection.tsx` | Signature section: native sticky stacking (each card `sticky top-0 h-dvh`, increasing z-index). Cards scale/fade as the next covers them. Fixed counter pill + SVG progress ring driven by `onToggle` / `onRefresh`. Card text sits bottom-left on desktop. Images auto-cycle with GSAP Flip. Do not replace this with a grid. |
 | `AboutMe.tsx` | Word-by-word reveal (`playOnReach`). |
 | `HomeStrengths.tsx` | Editorial list (UI design, System design, Full stack): thin rules draw in, rows rise in, accent fill rises on hover. Continues the About text, not cards. |

@@ -51,8 +51,8 @@ export default function HeroSection() {
     // ── STEP 1: Box fades / scales in ────────────────────────────────────────
     tl.fromTo(
       loadingBoxRef.current,
-      { opacity: 0, scale: 0.72 },
-      { opacity: 1, scale: 0.6, duration: 0.6, ease: 'power3.out' }
+      { opacity: 0, scale: 0.62 },
+      { opacity: 1, scale: 0.5, duration: 0.6, ease: 'power3.out' }
     );
  
     // ── STEP 2: Braces draw themselves open simultaneously ───────────────────
@@ -78,8 +78,8 @@ export default function HeroSection() {
  
     // ── STEP 5: Box moves up to final position ───────────────────────────────
     tl.to(loadingBoxRef.current, {
-      y: -90,
-      scale: 1.2,
+      y: -75,
+      scale: 1,
       duration: 1.2,
       ease: 'circ.out',
     });
@@ -176,7 +176,7 @@ export default function HeroSection() {
       <div className="flex flex-col items-center justify-center h-svh common-padding">
  
         {/* LOADING BOX */}
-        <div ref={loadingBoxRef} className="relative scale-[0.6]">
+        <div ref={loadingBoxRef} className="relative scale-[0.5]">
  
           <div className="backdrop-blur-md h-50 max-w-lg rounded-2xl shadow-2xl flex items-center overflow-hidden">
  

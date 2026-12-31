@@ -22,7 +22,7 @@ const LINKS = [
 
 const SCRAMBLE_CHARS = "!<>-_\\/[]{}—=+*^?#abcdefghijklmnopqrstuvwxyz";
 
-const linkClass = `flex h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-fg/10 hover:text-fg ${focusRing}`;
+const linkClass = `flex h-10 items-center rounded-full px-3.5 text-[13px] font-medium text-muted transition-colors hover:bg-fg/10 hover:text-fg ${focusRing}`;
 
 /** Floating site navigation, shown on every page except the /design preview. */
 export default function SiteNav() {
@@ -130,18 +130,18 @@ export default function SiteNav() {
   if (onDesign) return null;
 
   return (
-    <header ref={headerRef} inert={!visible} className="invisible fixed inset-x-3 top-3 z-50 mx-auto max-w-3xl">
+    <header ref={headerRef} inert={!visible} className="invisible fixed inset-x-3 top-3 z-50 mx-auto max-w-2xl">
       <nav
         ref={navRef}
         aria-label="Main"
-        className="flex h-16 items-center justify-between gap-3 rounded-full border border-fg/15 bg-card/90 pr-2.5 pl-6 backdrop-blur-md"
+        className="flex h-14 items-center justify-between gap-3 rounded-full border border-fg/15 bg-card/90 pr-2 pl-5 backdrop-blur-md"
       >
         <Link
           href="/"
           data-nav-item
           aria-label="srikar.dev home"
           onClick={onLinkClick("/", "Home")}
-          className={`flex h-11 items-center text-lg font-bold text-fg ${focusRing}`}
+          className={`flex h-10 items-center text-base font-bold text-fg ${focusRing}`}
         >
           {/* Sizer reserves the final width so the scramble never shifts the pill. */}
           <span className="relative inline-block" aria-hidden="true">
@@ -167,7 +167,7 @@ export default function SiteNav() {
 
         <div className="flex items-center gap-2">
           <span data-nav-item className="hidden min-[420px]:inline-flex">
-            <Button size="md" href="/contact" onLinkClick={onLinkClick("/contact", "Contact")}>
+            <Button size="md" className="h-10! px-5! text-[13px]!" href="/contact" onLinkClick={onLinkClick("/contact", "Contact")}>
               Let&rsquo;s talk
             </Button>
           </span>
@@ -178,7 +178,7 @@ export default function SiteNav() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}
-            className={`flex size-11 cursor-pointer items-center justify-center rounded-full text-fg hover:bg-fg/10 md:hidden ${focusRing}`}
+            className={`flex size-10 cursor-pointer items-center justify-center rounded-full text-fg hover:bg-fg/10 md:hidden ${focusRing}`}
           >
             {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
           </button>

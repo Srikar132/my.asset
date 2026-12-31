@@ -48,7 +48,7 @@ export default function HomeStrengths() {
 
   return (
     <section id="strengths" ref={sectionRef} className="w-full px-4 pb-24 sm:px-8 lg:px-12 lg:pb-32">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <p className="mb-6 font-(family-name:--font-mono) text-xs tracking-[0.18em] text-muted uppercase">What I bring</p>
 
         <ul>
@@ -57,7 +57,7 @@ export default function HomeStrengths() {
               <span data-rule aria-hidden="true" className="block h-px w-full bg-fg/20" />
               <div
                 data-row
-                className="group relative isolate flex flex-col gap-3 overflow-hidden px-4 py-8 transition-colors duration-500 sm:flex-row sm:items-center sm:gap-10 sm:px-8 sm:py-10 hover:text-on-brand"
+                className="group relative isolate flex flex-col gap-3 overflow-hidden px-4 py-6 transition-colors duration-500 sm:flex-row sm:items-center sm:gap-10 sm:px-8 sm:py-8 hover:text-on-brand"
               >
                 <span
                   aria-hidden="true"
@@ -66,10 +66,10 @@ export default function HomeStrengths() {
                 <span className="w-10 shrink-0 font-(family-name:--font-mono) text-xs tracking-[0.18em] text-muted group-hover:text-on-brand">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="flex-1 text-4xl font-bold tracking-tight normal-case sm:text-6xl lg:text-7xl">{title}</h3>
-                <p className="max-w-sm text-base leading-relaxed text-muted normal-case group-hover:text-on-brand/80 sm:text-lg">{text}</p>
-                <Icon aria-hidden="true" className="hidden size-8 shrink-0 sm:block" strokeWidth={1.5} />
-                <ArrowUpRight aria-hidden="true" className="absolute top-8 right-4 size-6 sm:hidden" />
+                <h3 className="flex-1 text-3xl font-bold tracking-tight normal-case sm:text-5xl lg:text-6xl">{title}</h3>
+                <p className="max-w-sm text-base leading-relaxed text-muted normal-case group-hover:text-on-brand/80">{text}</p>
+                <Icon aria-hidden="true" className="hidden size-7 shrink-0 sm:block" strokeWidth={1.5} />
+                <ArrowUpRight aria-hidden="true" className="absolute top-6 right-4 size-6 sm:hidden" />
               </div>
             </li>
           ))}
