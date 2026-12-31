@@ -144,7 +144,7 @@ export default function Footer() {
       </div>
 
       {/* Giant name: faded, all caps, and only the top 70% shows, as if rising from the page bottom. */}
-      <div ref={nameWrapRef} className="overflow-hidden px-4 sm:px-8 lg:px-12">
+      <div ref={nameWrapRef} className="overflow-hidden px-4 select-none sm:px-8 lg:px-12">
         <h2
           ref={nameRef}
           aria-hidden="true"
