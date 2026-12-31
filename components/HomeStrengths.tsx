@@ -18,7 +18,7 @@ const ROWS = [
 
 /**
  * Continues the About statement as an editorial list instead of cards:
- * thin rules, big type, and a sky fill that rises through a row on hover.
+ * thin rules, big type, and an accent fill that rises through a row on hover.
  */
 export default function HomeStrengths() {
   const sectionRef = useRef<HTMLElement>(null);

@@ -94,7 +94,7 @@ export default function HomeContact() {
             <LeftBrace pathRef={leftPath} strokeWidth={3} />
           </span>
         </span>
-        <span data-words className="pb-[0.08em] whitespace-nowrap transition-colors duration-300 group-hover:text-pop">
+        <span data-words className="pb-[0.08em] whitespace-nowrap underline decoration-transparent decoration-[0.04em] underline-offset-[0.12em] transition-colors duration-300 group-hover:decoration-brand group-focus-visible:decoration-brand">
           Let&rsquo;s talk
         </span>
         <span data-brace="right" aria-hidden="true" className="flex">

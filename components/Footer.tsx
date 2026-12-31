@@ -136,7 +136,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={backToTop}
-            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-fg/25 px-4 font-semibold text-fg transition-colors hover:border-brand hover:text-pop ${focusRing}`}
+            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-fg/25 px-4 font-semibold text-fg transition-colors underline-offset-4 hover:border-brand hover:underline ${focusRing}`}
           >
             Back to top <ArrowUp aria-hidden="true" className="size-4" />
           </button>

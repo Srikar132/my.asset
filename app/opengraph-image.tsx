@@ -21,19 +21,19 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", fontSize: 36 }}>
-          srikar<span style={{ color: "#7cb7ff" }}>.dev</span>
+          srikar<span style={{ color: "#ffffff" }}>.dev</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 104, letterSpacing: -4 }}>
-            <span style={{ color: "#7cb7ff", marginRight: 24 }}>{"{"}</span>
+            <span style={{ color: "#ffffff", marginRight: 24 }}>{"{"}</span>
             Srikar Chinthala
-            <span style={{ color: "#7cb7ff", marginLeft: 24 }}>{"}"}</span>
+            <span style={{ color: "#ffffff", marginLeft: 24 }}>{"}"}</span>
           </div>
           <div style={{ display: "flex", marginTop: 16, fontSize: 44, color: "#a3a3a8" }}>
             Full-stack developer. Web, mobile and backend.
           </div>
         </div>
-        <div style={{ display: "flex", height: 10, width: 200, borderRadius: 5, background: "#7cb7ff" }} />
+        <div style={{ display: "flex", height: 10, width: 200, borderRadius: 5, background: "#ffffff" }} />
       </div>
     ),
     size,

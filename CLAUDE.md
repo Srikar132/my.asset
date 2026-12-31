@@ -40,14 +40,14 @@ three, react-three, react-icons, simple-icons and radix hover-card were removed 
 
 ## Design system
 
-Dark neutral base, one **sky** accent, large radii (28px cards), thin borders, pill buttons. Tokens live in `app/globals.css` `@theme`:
+Dark neutral base, one **white** accent, large radii (28px cards), thin borders, pill buttons. Tokens live in `app/globals.css` `@theme`:
 
 | Token | Value | Use |
 |-------|-------|-----|
 | `page` | `#0e0e10` | page background |
 | `card` | `#17171a` | raised surfaces |
 | `fg` / `muted` | `#fff` / `#a3a3a8` | text |
-| `brand` / `flair` / `pop` | `#7cb7ff` | accent: fills, button flair, accent text |
+| `brand` / `flair` / `pop` | `#ffffff` | accent: fills, button flair, accent text |
 | `on-brand` / `on-flair` | `#0e0e10` | text on the accent |
 | `panel` / `on-panel` | `#f5f5f3` / `#0e0e10` | light surfaces (skills board) |
 
@@ -103,9 +103,9 @@ Home page order: `HeroSection > Projects > AboutMe > HomeStrengths > MyCapabilit
 - `components/site/TransitionProvider.tsx`: `usePageTransition()` exposes `navigate(href, label)` and `onLinkClick(href, label)`. Full-screen overlay opens with `scaleY` from the center, braces draw (DrawSVG), the label scrambles in, then it routes or jumps, waits two rAFs + 120 ms, and closes. Lenis is stopped during it, so section jumps use `scrollTo(target, { immediate: true, force: true })`. It waits for hash targets to mount and calls `ScrollTrigger.refresh()` first. It sets `document.documentElement.dataset.transitioning` while running and fires a `transition:done` window event when done. Reduced motion skips the animation.
 - Hero fires `intro:start` and `intro:done` window events.
 - Always use `onLinkClick` for in-site links that should run the transition.
-- `components/site/Cursor.tsx`: custom sky arrow on mouse devices only, moved with `gsap.quickTo`. Grows over links and buttons; steps aside for the native I-beam over text fields.
+- `components/site/Cursor.tsx`: custom accent-colored arrow on mouse devices only, moved with `gsap.quickTo`. Grows over links and buttons; steps aside for the native I-beam over text fields.
 
-- `components/site/ColorPreview.tsx`: `?q=ff7a59` (or a color name) previews another accent for that tab; `?q=reset` restores. Use `var(--color-brand)`, not the hex, so the preview reaches it.
+- `components/site/ColorPreview.tsx`: `?color=ff7a59` (or a color name) previews another accent for that tab; `?color=reset` restores. Use `var(--color-brand)`, not the hex, so the preview reaches it.
 
 ### Scroll reveals
 Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-shot reveals instead of `scrollTrigger: { once: true }`. A plain `once` trigger misses when the page opens already scrolled past the section (back button, nav jump) and leaves content hidden. For state tied to a section (like the project counter), drive it from `onToggle` + `onRefresh`, not from enter/leave events.
@@ -122,7 +122,7 @@ Use `lib/playOnReach.ts` (`playOnReach(animation, triggerEl, start)`) for one-sh
 | `HeroSection.tsx` | Original intro animation: loading box, DrawSVG braces, "Rendering.." to "Hello!", description lines. Box scales to 1.2 and moves up 90px; braces `strokeWidth={3}`. Fires `intro:start` / `intro:done`, restarts Lenis at the end. Scroll hint at bottom center hides after 40px of scroll. Uses `h-svh`. |
 | `Projects.tsx` + `ProjectSection.tsx` | Signature section: native sticky stacking (each card `sticky top-0 h-dvh`, increasing z-index). Cards scale/fade as the next covers them. Fixed counter pill + SVG progress ring driven by `onToggle` / `onRefresh`. Card text sits bottom-left on desktop. Images auto-cycle with GSAP Flip. Do not replace this with a grid. |
 | `AboutMe.tsx` | Word-by-word reveal (`playOnReach`). |
-| `HomeStrengths.tsx` | Editorial list (UI design, System design, Full stack): thin rules draw in, rows rise in, sky fill rises on hover. Continues the About text, not cards. |
+| `HomeStrengths.tsx` | Editorial list (UI design, System design, Full stack): thin rules draw in, rows rise in, accent fill rises on hover. Continues the About text, not cards. |
 | `MyCapabilities.tsx` | Matter.js board on a cream `bg-panel` card. Heading and tabs overlay the card (pointer-events none, tabs auto); the stage fills the whole card so pills fall from its top edge. Pills spawn when the board is visible, waiting for `transition:done` if a transition is running. On resize the walls are rebuilt and stray bodies pulled back in. Smaller pills under 640px. Height `h-svh min-h-[34rem]`. |
 | `HomeResume.tsx` | One slim line with a dog-eared sheet that links to the résumé. Link lives in `data/resume.ts`; renders nothing while empty. |
 | `HomeContact.tsx` | Centered on the page background: the site's braces draw, then part around one giant "Let's talk" link to `/contact`; copy-email pill below. `id="contact"`. |
