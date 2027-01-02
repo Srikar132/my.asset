@@ -125,7 +125,7 @@ const Projects = () => {
             <div className='w-full flex-1'>
                 <div
                     ref={counterRef}
-                    className="fixed top-24 max-sm:right-4 sm:left-8 z-[100] pointer-events-none"
+                    className="fixed top-24 left-4 sm:left-8 z-[100] pointer-events-none"
                     style={{ opacity: 0, transform: 'translateY(-12px)' }}
                 >
                     <div className="w-20 h-20 lg:w-28 lg:h-28 rounded-full bg-white/5 backdrop-blur-lg overflow-hidden flex flex-col items-center justify-center gap-0.5 shadow-lg shadow-black/20">

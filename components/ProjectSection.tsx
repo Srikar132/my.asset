@@ -458,7 +458,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
                 stripRef={mobileCategoryRef}
                 category={category}
                 techStack={techStack}
-                className="w-full pr-20 lg:hidden"
+                className="w-full pl-20 lg:hidden"
               />
 
               {/* Title, description, links */}
@@ -481,7 +481,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
               </div>
 
               {/* Mobile-only: image stack */}
-              <div className="mt-auto w-full pt-4 lg:hidden">
+              <div className="-mt-6 w-full lg:hidden sm:-mt-8 lg:mt-0">
                 <div className="max-w-[300px] mx-auto w-full">
                   <ImageStack
                     stackRef={mobileImageStackRef}
