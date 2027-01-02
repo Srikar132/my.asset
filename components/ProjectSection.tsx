@@ -452,13 +452,13 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
         <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] px-4 py-6 sm:px-6 sm:py-10 lg:px-12 lg:py-16">
 
           {/* LEFT: content column */}
-            <div className="flex h-full min-h-0 flex-col gap-6 sm:gap-8 lg:justify-end">
+            <div className="flex h-full min-h-0 flex-col justify-end gap-6 sm:gap-8">
 
               <CategoryStrip
                 stripRef={mobileCategoryRef}
                 category={category}
                 techStack={techStack}
-                className="w-full pl-20 lg:hidden"
+                className="w-full lg:hidden"
               />
 
               {/* Title, description, links */}
