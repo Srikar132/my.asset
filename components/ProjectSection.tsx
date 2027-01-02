@@ -252,20 +252,26 @@ function ImageStack({ stackRef, images, title, liveUrl, type, isDesktop, section
 
   const cardW = isDesktop
     ? (type === 'app' ? 200 : 480)
-    : (type === 'app' ? 100 : 260);
+    : (type === 'app'
+      ? 'clamp(112px, min(30vw, 20svh), 172px)'
+      : 'min(300px, 100%)');
   const cardH = isDesktop
     ? (type === 'app' ? 400 : 270)
-    : (type === 'app' ? 180 : 160);
+    : (type === 'app'
+      ? 'clamp(180px, min(54vw, 34svh), 280px)'
+      : 'clamp(140px, 42vw, 190px)');
 
   const peekRoom = (count - 1) * PEEK_Y;
-  const containerH = cardH + peekRoom;
-  const containerW = type === 'app' ? cardW : (isDesktop ? cardW : (type === 'website' ? '300px' : '100%'));
+  const containerH = typeof cardH === 'number'
+    ? cardH + peekRoom
+    : `calc(${cardH} + ${peekRoom}px)`;
+  const containerW = type === 'app' || isDesktop ? cardW : 'min(300px, 100%)';
   const containerStyle: React.CSSProperties = { height: containerH, width: containerW };
 
   return (
     <div
       ref={stackRef}
-      className={`relative opacity-0 ${isDesktop ? 'hidden lg:block' : 'lg:hidden'} ${type === 'website' && !isDesktop ? 'mx-auto' : ''}`}
+      className={`relative mx-auto opacity-0 ${isDesktop ? 'hidden lg:block' : 'lg:hidden'}`}
       style={containerStyle}
     >
       <div
@@ -446,13 +452,13 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
         <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] px-4 py-6 sm:px-6 sm:py-10 lg:px-12 lg:py-16">
 
           {/* LEFT: content column */}
-            <div className="flex flex-col gap-6 sm:gap-8 lg:justify-end">
+            <div className="flex h-full min-h-0 flex-col gap-6 sm:gap-8 lg:justify-end">
 
               <CategoryStrip
                 stripRef={mobileCategoryRef}
                 category={category}
                 techStack={techStack}
-                className="w-full lg:hidden"
+                className="w-full pr-20 lg:hidden"
               />
 
               {/* Title, description, links */}
@@ -475,7 +481,7 @@ const ProjectSection = forwardRef<HTMLDivElement, ProjectSectionProps>(
               </div>
 
               {/* Mobile-only: image stack */}
-              <div className="lg:hidden w-full flex flex-col items-center">
+              <div className="mt-auto w-full pt-4 lg:hidden">
                 <div className="max-w-[300px] mx-auto w-full">
                   <ImageStack
                     stackRef={mobileImageStackRef}
